@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Видеоагент</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='5' width='26' height='22' rx='8' fill='%237a5af0'/><circle cx='12' cy='15' r='2.6'/><circle cx='20' cy='15' r='2.6'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wall: #12606b; --wall-deep: #0b434c; --wall-light: #cfe6e6;
+  --paper: #fbfcfa; --ink: #14272b; --ink-soft: #52676b; --line: #d8e1df;
+  --violet: #6a48e6; --amber: #ffb13d; --wood: #d9a05b; --wood-deep: #a9723a; --red: #b3322b;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--wall); color: #fff; font: 400 17px/1.5 "Golos Text", system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+h1, h2 { font-family: "Unbounded", "Golos Text", sans-serif; font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: 24px; }
+
+.stage { max-width: 1120px; margin: 0 auto; padding: 48px 32px 64px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 56px; align-items: start; }
+.panel { background: var(--paper); color: var(--ink); border-radius: 32px; padding: 36px; }
+.panel h1 { font-size: 34px; }
+
+.topic { width: 100%; margin: 20px 0 0; padding: 0 0 12px; min-height: 128px; border: 0; border-bottom: 2px solid var(--line); background: none; font-size: 22px; line-height: 1.4; resize: vertical; max-height: 60vh; }
+.topic:focus { outline: 0; border-color: var(--violet); }
+.topic::placeholder { color: #7b8e91; }
+.hint { margin: 10px 0 0; color: var(--ink-soft); font-size: 15px; }
+.choices { display: grid; gap: 18px; margin: 20px 0 28px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; font-size: 15px; color: var(--ink-soft); }
+.options { display: flex; flex-wrap: wrap; gap: 8px; }
+.options label { position: relative; }
+.options input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.options span { display: block; padding: 8px 16px; border-radius: 12px; background: #e9efed; }
+.options input:checked + span { background: var(--ink); color: #fff; }
+.options input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.main { border: 0; border-radius: 18px; padding: 16px 28px; background: var(--violet); color: #fff; font-weight: 600; font-size: 19px; }
+.main:hover { background: #5a39d4; }
+.main:disabled { background: #b9c4c4; cursor: not-allowed; }
+.plain { border: 0; background: none; padding: 4px 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.plain:disabled { opacity: .55; cursor: default; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.note { margin: 0 0 24px; padding: 18px 20px; border-radius: 16px; background: #fff0d4; }
+.note p { margin: 0 0 8px; } .note p:last-child { margin: 0; }
+.note code { font-size: 15px; background: #fff9ec; padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.error { color: var(--red); margin: 16px 0 0; overflow-wrap: anywhere; }
+.examples { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--line); }
+.examples p { margin: 0 0 8px; color: var(--ink-soft); font-size: 15px; }
+.examples div { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+
+#ideas-topic { margin: 12px 0 8px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.thinking { display: flex; align-items: center; gap: 14px; margin: 28px 0; font-size: 19px; font-weight: 600; }
+.thinking i { width: 18px; height: 18px; border-radius: 50%; background: var(--amber); animation: breathe 1.4s ease-in-out infinite; }
+.thinking span { font-variant-numeric: tabular-nums; } .thinking button { margin-left: auto; font-size: 17px; font-weight: 400; }
+.idea { border-top: 2px solid var(--line); padding: 18px 0; }
+.idea:first-child { border-top: 0; }
+.idea > button:not(.main) { display: block; width: 100%; border: 0; padding: 0; background: none; text-align: left; }
+.idea strong { font-weight: 600; font-size: 21px; line-height: 1.3; }
+.idea small { font-size: 15px; color: var(--ink-soft); margin-left: 10px; }
+.idea p { margin: 6px 0 0; color: var(--ink-soft); }
+.idea > button:hover strong { color: var(--violet); }
+.idea.chosen { border-top-color: transparent; margin: 0 -20px; padding: 20px; border-radius: 20px; background: #efebfd; }
+.idea.chosen + .idea { border-top-color: transparent; }
+.idea textarea { display: block; width: 100%; margin: 12px 0 16px; padding: 14px 16px; border: 2px solid #cfc4f7; border-radius: 14px; background: #fff; line-height: 1.5; resize: none; overflow: hidden; }
+.idea textarea:focus { outline: 0; border-color: var(--violet); }
+.wish { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 20px; padding-top: 20px; border-top: 2px solid var(--line); }
+.wish input { flex: 1 1 240px; min-width: 0; padding: 12px 16px; border: 2px solid var(--line); border-radius: 14px; background: #fff; }
+.wish button { border: 2px solid var(--ink); border-radius: 14px; padding: 10px 20px; background: none; font-weight: 600; }
+.wish button:hover { background: #e9efed; } .wish button:disabled { opacity: .5; cursor: default; }
+
+.steps { list-style: none; margin: 28px 0; padding: 0; display: grid; gap: 4px; }
+.steps li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 12px; padding: 10px 0; color: #7b8e91; }
+.steps i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #c3cfcd; justify-self: center; }
+.steps .past { color: var(--ink); } .steps .past i { background: var(--ink); border-color: var(--ink); }
+.steps .now { color: var(--ink); font-weight: 600; font-size: 20px; }
+.steps .now i { border-color: var(--amber); background: var(--amber); animation: breathe 1.4s ease-in-out infinite; }
+.steps b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { grid-column: 2 / -1; height: 10px; border-radius: 5px; background: #e4ebe9; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 100%; background: var(--amber); transform-origin: left; transition: transform .5s linear; }
+@keyframes breathe { 50% { transform: scale(.7); } }
+.run-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--ink-soft); }
+details { margin-top: 20px; color: var(--ink-soft); } summary { cursor: pointer; }
+.log { margin: 12px 0 0; max-height: 220px; overflow: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.viewer { position: sticky; top: 24px; }
+.screen { position: relative; aspect-ratio: 9 / 16; border-radius: 30px; overflow: hidden; background: var(--wall-deep); box-shadow: 0 0 0 8px #08343b, 0 26px 40px -12px rgba(3, 30, 35, .6); }
+.screen video, .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.screen p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 40px; text-align: center; color: var(--wall-light); }
+.about { margin-top: 28px; } .about strong { display: block; font-weight: 600; font-size: 19px; }
+.about .caption { margin: 8px 0 12px; color: var(--wall-light); font-size: 15px; white-space: pre-line; }
+.about nav { display: flex; flex-wrap: wrap; gap: 4px 20px; } .about a { color: inherit; text-underline-offset: 4px; padding: 4px 0; }
+
+.shelf { background: var(--wall-deep); }
+.inner { max-width: 1120px; margin: 0 auto; padding: 52px 32px; }
+.row { display: flex; gap: 22px; align-items: end; overflow-x: auto; padding: 28px 8px 0; }
+.card { flex: 0 0 132px; border: 0; padding: 0; background: none; color: inherit; text-align: left; }
+.card img, .card .blank { display: block; width: 132px; height: 235px; border-radius: 14px 14px 4px 4px; object-fit: cover; background: #1b6873; }
+.card .blank { display: grid; place-items: center; text-align: center; padding: 12px; font-size: 15px; color: var(--wall-light); }
+.card[aria-current="true"] img, .card[aria-current="true"] .blank { box-shadow: 0 0 0 4px var(--amber); }
+.plank { height: 18px; border-radius: 5px; background: linear-gradient(var(--wood) 55%, var(--wood-deep) 55%); }
+.names { font-size: 15px; line-height: 1.35; min-height: 60px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 10px; }
+
+.voices { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 24px 56px; }
+.voices > div > p { color: var(--wall-light); margin: 12px 0 0; }
+.role { display: grid; grid-template-columns: 140px minmax(0, 1fr) 132px; gap: 16px; align-items: center; padding: 10px 0; }
+.role select { width: 100%; padding: 11px 14px; border-radius: 12px; border: 2px solid #3d8089; background: var(--wall-deep); }
+.role button { border: 2px solid var(--wall-light); border-radius: 12px; padding: 9px 0; background: none; }
+.role button:hover { background: rgba(255, 255, 255, .12); }
+
+@media (max-width: 900px) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 24px 16px 48px; }
+  .viewer { position: static; width: min(340px, 100%); margin: 0 auto; }
+  .panel { padding: 24px 20px; border-radius: 24px; } .panel h1 { font-size: 27px; }
+  .inner { padding: 40px 16px; } .voices { grid-template-columns: minmax(0, 1fr); }
+  .role { grid-template-columns: 1fr 120px; } .role label { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="stage">
+    <div class="panel">
+      <form id="form">
+        <h1>О чём снять ролик?</h1>
+        <textarea class="topic" id="prompt" maxlength="12000" aria-describedby="hint" aria-label="Тема ролика" placeholder="Опоздал на экзамен"></textarea>
+        <p class="hint" id="hint"></p>
+        <div class="choices">
+          <fieldset><legend>Как снимаем</legend><div class="options">
+            <label><input type="radio" name="style" value="story" checked><span>Мультик с рассказчиком</span></label>
+            <label><input type="radio" name="style" value="skit"><span>3D-сценка</span></label>
+            <label><input type="radio" name="style" value="doc"><span>Документалка с диктором</span></label>
+          </div></fieldset>
+          <fieldset id="places" hidden><legend>Где происходит</legend><div class="options"></div></fieldset>
+          <fieldset id="lengths"><legend>Сколько длится</legend><div class="options">
+            <label><input type="radio" name="seconds" value="20"><span>20 секунд</span></label>
+            <label><input type="radio" name="seconds" value="35" checked><span>35 секунд</span></label>
+            <label><input type="radio" name="seconds" value="50"><span>50 секунд</span></label>
+          </div></fieldset>
+        </div>
+        <div class="note" id="nobrain" hidden>
+          <p>Чтобы снимать по своей теме, агенту нужен Claude: он пишет сценарий и проверяет кадры.</p>
+          <p>Впишите <code>ANTHROPIC_API_KEY</code> в файл <code>.env</code> или установите Claude Code и войдите в него, затем перезапустите страницу.</p>
+          <p>Готовые сценарии ниже снимаются и без него.</p>
+        </div>
+        <div class="go">
+          <button class="main" id="go">Придумать варианты</button>
+          <button class="plain" id="other" type="button">Снять сразу, без вариантов</button>
+          <button class="plain" id="return" type="button" hidden>Вернуться к вариантам</button>
+        </div>
+        <div class="examples"><p>Снять по готовому сценарию</p><div id="examples"></div></div>
+      </form>
+
+      <section id="ideas" hidden>
+        <h1>Выберите сюжет</h1>
+        <p id="ideas-topic"></p>
+        <div id="options"></div>
+        <div class="thinking" id="thinking" role="status" hidden><i></i>Придумываю варианты <span id="waited"></span><button class="plain" id="cancel" type="button">Отменить</button></div>
+        <form class="wish" id="wish"><input id="wish-text" maxlength="500" aria-label="Что изменить в вариантах" placeholder="Смешнее, без начальника"><button>Придумать ещё</button></form>
+        <button class="plain" id="back" type="button">Назад к теме</button>
+      </section>
+
+      <section id="run" hidden aria-live="polite">
+        <h1 id="run-title"></h1>
+        <ol class="steps" id="steps"></ol>
+        <div class="run-foot"><span id="clock"></span><button class="plain" id="stop" type="button">Остановить</button></div>
+        <button class="main" id="again" type="button" hidden>Снять ещё один</button>
+        <details><summary>Что делает агент</summary><pre class="log" id="log"></pre></details>
+      </section>
+      <p class="error" id="error" role="alert" hidden></p>
+    </div>
+
+    <aside class="viewer" aria-label="Просмотр">
+      <div class="screen" id="screen"></div>
+      <div class="about" id="about"></div>
+    </aside>
+  </section>
+
+  <section class="shelf"><div class="inner">
+    <h2>Готовые ролики</h2>
+    <div class="row" id="shelf"></div><div class="plank"></div>
+  </div></section>
+
+  <section><div class="inner voices">
+    <div><h2>Голоса ролей</h2><p>Послушайте и выберите, кто говорит за каждую роль. Новый голос прозвучит в следующих роликах; чтобы переозвучить готовый, нажмите под ним «Пересобрать».</p></div>
+    <div id="roles"></div>
+  </div></section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const STEP_NAMES = {script: 'Пишу сценарий', voice: 'Озвучиваю реплики', review: 'Смотрю кадры и правлю', images: 'Рисую кадры', render: 'Снимаю сцену', mix: 'Свожу звук и музыку', publish: 'Отправляю в TikTok'};
+const audio = new Audio();
+let view = 'form', filmingIdea = false;
+let state = null, picked = '', shown = '', seenRun = '', dismissed = '', frameNo = 0;
+
+const call = async (path, body, signal) => {
+  const r = await fetch(path, body === undefined ? {} : {signal, method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+};
+const fail = (text) => {
+  // Сообщение встаёт рядом с тем, что человек только что нажал
+  const near = !$('run').hidden ? $('run') : view === 'ideas' ? $('wish') : $('form').querySelector('.go');
+  near.after($('error')); $('error').textContent = text || ''; $('error').hidden = !text;
+};
+const act = async (path, body) => { try { fail(''); dismissed = ''; draw(await call(path, body)); } catch (e) { fail(e.message); } };
+const time = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function drawRun(run) {
+  const open = run && dismissed !== run.started;
+  $('form').hidden = !!open || view !== 'form'; $('ideas').hidden = !!open || view !== 'ideas'; $('run').hidden = !open;
+  if (!open) return;
+  const done = !run.active && !run.error && !run.stopped;
+  $('run-title').textContent = done ? `Готово: ${run.title}` : run.stopped ? `Остановлено: ${run.title}` : run.error ? `Не получилось: ${run.title}` : run.title;
+  const now = run.steps.indexOf(run.stage);
+  $('steps').replaceChildren(...run.steps.map((step, i) => {
+    const past = done || run.stage === 'done' || i < now, current = !past && i === now && run.active;
+    const li = el('li', {className: past ? 'past' : current ? 'now' : ''}, el('i'), el('span', {textContent: STEP_NAMES[step]}));
+    if (current && step === 'render' && run.share) {
+      const fill = el('span'); fill.style.transform = `scaleX(${run.share})`;
+      li.append(el('b', {textContent: `${Math.round(run.share * 100)}%`}), el('div', {className: 'bar'}, fill));
+    }
+    return li;
+  }));
+  $('clock').textContent = `${run.active ? 'Прошло' : 'Заняло'} ${time(run.seconds)}`;
+  $('stop').hidden = !run.active; $('again').hidden = run.active;
+  if (run.error) fail(run.error);
+  const log = $('log'), stick = log.scrollTop + log.clientHeight > log.scrollHeight - 30;
+  log.textContent = run.log.join('\n'); if (stick) log.scrollTop = log.scrollHeight;
+}
+
+function drawViewer() {
+  const run = state.run;
+  if (run?.active && run.stage !== 'publish') {
+    shown = 'run';
+    $('about').replaceChildren(el('div', {className: 'caption', textContent: run.frames.length ? 'Кадры будущего ролика' : ''}));
+    if (!run.frames.length) return $('screen').replaceChildren(el('p', {textContent: 'Первые кадры появятся здесь, когда будет готова озвучка'}));
+    const src = `/files/${run.job}/${run.frames[frameNo % run.frames.length]}`;
+    const img = $('screen').querySelector('img');
+    if (!img) $('screen').replaceChildren(el('img', {src, alt: 'Кадр будущего ролика'}));
+    else if (img.getAttribute('src') !== src) img.src = src;
+    return;
+  }
+  const job = state.jobs.find((j) => j.id === picked) ?? state.jobs.find((j) => j.ready) ?? state.jobs[0];
+  const key = job ? `${job.id}/${job.version}/${job.published}/${state.tiktok}` : 'none';
+  if (key === shown) return;
+  shown = key;
+  if (!job) { $('about').replaceChildren(); return $('screen').replaceChildren(el('p', {textContent: 'Здесь появится ваш первый ролик'})); }
+  const file = (name) => `/files/${job.id}/${name}?v=${job.version}`;
+  $('screen').replaceChildren(job.ready
+    ? el('video', {src: file('final.mp4'), poster: file('cover.jpg'), controls: true, playsInline: true, preload: 'metadata'})
+    : el('p', {textContent: 'Этот ролик не доснят. Можно продолжить с того места, где остановились.'}));
+  const nav = el('nav');
+  if (job.ready) {
+    const copy = el('button', {className: 'plain', textContent: 'Скопировать описание'});
+    copy.onclick = async () => { await navigator.clipboard.writeText(job.caption); copy.textContent = 'Описание скопировано'; };
+    nav.append(el('a', {href: file('final.mp4'), download: `${job.title}.mp4`, textContent: 'Скачать'}), copy);
+  }
+  nav.append(el('button', {className: 'plain', textContent: job.ready ? 'Пересобрать' : 'Продолжить', onclick: () => { picked = job.id; act('/api/resume', {job: job.id}); }}));
+  if (job.ready && state.tiktok) nav.append(el('button', {className: 'plain', textContent: job.published ? 'Отправить в TikTok ещё раз' : 'Отправить в черновики TikTok', onclick: () => confirm(`Отправить «${job.title}» в черновики TikTok?`) && act('/api/publish', {job: job.id})}));
+  $('about').replaceChildren(el('strong', {textContent: job.title}), el('p', {className: 'caption', textContent: job.caption}), nav);
+}
+
+function drawShelf() {
+  const key = JSON.stringify(state.jobs.map((j) => [j.id, j.version])) + picked;
+  if ($('shelf').dataset.key === key) return;
+  $('shelf').dataset.key = key;
+  $('shelf').replaceChildren(...(state.jobs.length ? state.jobs.map((j) => {
+    const card = el('button', {className: 'card', title: j.title}, el('p', {className: 'names', textContent: j.title}),
+      j.ready ? el('img', {src: `/files/${j.id}/cover.jpg?v=${j.version}`, alt: '', loading: 'lazy'}) : el('span', {className: 'blank', textContent: 'Не доснят'}));
+    card.setAttribute('aria-current', j.id === picked);
+    card.onclick = () => { picked = j.id; draw(state); $('screen').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
+    return card;
+  }) : [el('p', {className: 'names', textContent: 'Полка пока пустая'})]));
+}
+
+function drawOnce() {
+  $('nobrain').hidden = !!state.brain; $('go').disabled = $('other').disabled = !state.brain;
+  const place = (value, text, checked) => el('label', {}, el('input', {type: 'radio', name: 'place', value, checked}), el('span', {textContent: text}));
+  $('places').querySelector('.options').replaceChildren(place('', 'Пусть решит Claude', true), ...Object.entries(state.places).map(([id, name]) => place(id, name[0].toUpperCase() + name.slice(1), false)));
+  $('examples').replaceChildren(...state.examples.map((x) => el('button', {className: 'plain', type: 'button', textContent: `${x.title} (${x.kind})`, onclick: () => act('/api/make', {example: x.file})})));
+  $('roles').replaceChildren(...state.roles.map((role) => {
+    const select = el('select', {id: `voice-${role.id}`}, ...Object.entries(state.catalog).map(([id, name]) => el('option', {value: id, textContent: name, selected: id === role.voice})));
+    const play = el('button', {type: 'button', textContent: 'Послушать'});
+    const listen = async () => {
+      play.disabled = true; play.textContent = 'Записываю…';
+      try {
+        const r = await fetch(`/api/sample?role=${role.id}&voice=${encodeURIComponent(select.value)}`);
+        if (!r.ok) throw new Error((await r.json()).error);
+        audio.src = URL.createObjectURL(await r.blob()); await audio.play(); fail('');
+      } catch (e) { fail(`Проба голоса не записалась. ${e.message}`); }
+      play.disabled = false; play.textContent = 'Послушать';
+    };
+    play.onclick = listen;
+    select.onchange = () => { act('/api/voice', {role: role.id, voice: select.value}); listen(); };
+    return el('div', {className: 'role'}, el('label', {htmlFor: select.id, textContent: role.title}), select, play);
+  }));
+}
+
+function draw(next) {
+  const first = !state;
+  state = next;
+  if (first) { drawOnce(); if (state.run && !state.run.active) dismissed = state.run.started; }
+  const run = state.run;
+  // Съёмка закончилась: сразу показываем новый ролик
+  if (run?.active) seenRun = run.started;
+  else if (run && seenRun === run.started) { seenRun = ''; if (run.job && !run.error) picked = run.job; }
+  drawRun(run); drawViewer(); drawShelf();
+}
+
+// Готовый сценарий узнаём по виду: длинный текст, несколько строк или реплики «Имя: …»
+const isScript = (text) => {
+  const lines = text.split('\n').filter((l) => l.trim());
+  return text.trim().split(/\s+/).length >= 45 || lines.length >= 4 || lines.filter((l) => /^[^:.!?]{1,24}:\s*\S/.test(l)).length >= 2;
+};
+const request = () => {
+  const f = new FormData($('form'));
+  return {prompt: $('prompt').value.trim(), style: f.get('style'), place: f.get('place'), seconds: Number(f.get('seconds'))};
+};
+const film = (body, fromIdea) => { filmingIdea = fromIdea; return act('/api/make', body); };
+
+function drawForm() {
+  const script = isScript($('prompt').value);
+  $('go').textContent = script ? 'Снять по этому сценарию' : 'Придумать варианты';
+  $('other').textContent = script ? 'Сначала предложить варианты' : 'Снять сразу, без вариантов';
+  $('hint').textContent = script
+    ? 'Похоже на готовый сценарий. Слова и сюжет останутся вашими, длину определит текст.'
+    : 'Хватит пары слов: предложу несколько сюжетов. Если сценарий уже есть, вставьте его целиком.';
+  $('lengths').hidden = script;
+  $('return').hidden = !ideas.options.length;
+}
+
+// ---------- варианты сюжета ----------
+const saved = (() => { try { return JSON.parse(sessionStorage.ideas); } catch { return null; } })();
+let ideas = saved ?? {request: null, options: [], chosen: -1};
+let asking = null;
+const show = (next) => { view = next; fail(''); if (state) draw(state); };
+const remember = () => { sessionStorage.ideas = JSON.stringify(ideas); };
+const grow = (area) => { area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 4}px`; };
+
+function drawIdeas() {
+  const topic = ideas.request?.prompt ?? '';
+  $('ideas-topic').textContent = topic && `Тема: ${topic.length > 160 ? `${topic.slice(0, 160)}…` : topic}`;
+  $('options').replaceChildren(...ideas.options.map((idea, i) => {
+    const chosen = i === ideas.chosen;
+    const head = el('button', {type: 'button', onclick: () => { ideas.chosen = chosen ? -1 : i; remember(); drawIdeas(); $('options').children[i].querySelector('button').focus(); }},
+      el('strong', {textContent: idea.title}), el('small', {textContent: idea.tone}));
+    head.setAttribute('aria-expanded', chosen);
+    const item = el('div', {className: chosen ? 'idea chosen' : 'idea'}, head);
+    if (!chosen) { head.append(el('p', {textContent: idea.plot})); return item; }
+    const area = el('textarea', {value: idea.plot, maxLength: 4000, oninput: () => { idea.plot = area.value; grow(area); remember(); }});
+    area.setAttribute('aria-label', 'Сюжет, его можно править');
+    item.append(area, el('button', {type: 'button', className: 'main', textContent: 'Снять этот сюжет', onclick: () => film({...ideas.request, idea: {title: idea.title, plot: idea.plot}}, true)}));
+    return item;
+  }));
+  $('options').querySelectorAll('textarea').forEach(grow);
+  $('thinking').hidden = !asking;
+  $('wish').hidden = !!asking || !ideas.options.length;
+}
+
+async function ask(wish, before) {
+  const controller = new AbortController(), started = Date.now(), had = ideas.options.length;
+  asking = controller; $('waited').textContent = '';
+  const clock = setInterval(() => { $('waited').textContent = time(Math.round((Date.now() - started) / 1000)); }, 1000);
+  drawIdeas(); show('ideas');
+  try {
+    const {options} = await call('/api/ideas', {...ideas.request, wish, avoid: ideas.options.map((o) => o.title)}, controller.signal);
+    ideas.options.push(...options); ideas.chosen = -1; $('wish-text').value = ''; remember();
+  } catch (e) {
+    if (before) { ideas = before; show('form'); } // сорвалось: прежние варианты остаются
+    if (e.name !== 'AbortError') fail(e.message);
+  }
+  clearInterval(clock); asking = null; drawIdeas(); drawForm();
+  if (view === 'ideas') $('options').children[had]?.scrollIntoView({block: had ? 'start' : 'nearest', behavior: 'smooth'});
+}
+
+const develop = () => { const before = ideas; ideas = {request: request(), options: [], chosen: -1}; ask('', before); };
+const filmNow = (asIs) => film({...request(), as_is: asIs}, false);
+const start = (first) => {
+  if (!$('prompt').value.trim()) { fail('Напишите, о чём ролик.'); return $('prompt').focus(); }
+  const script = isScript($('prompt').value);
+  return first === script ? filmNow(script) : develop();
+};
+$('form').onsubmit = (e) => { e.preventDefault(); start(true); };
+$('other').onclick = () => start(false);
+$('prompt').oninput = drawForm;
+$('wish').onsubmit = (e) => { e.preventDefault(); ask($('wish-text').value.trim()); };
+$('cancel').onclick = () => asking?.abort();
+$('back').onclick = () => { asking?.abort(); show('form'); drawForm(); $('prompt').focus(); };
+$('return').onclick = () => { show('ideas'); drawIdeas(); };
+$('form').onchange = (e) => { if (e.target.name === 'style') $('places').hidden = e.target.value !== 'skit'; };
+$('stop').onclick = () => act('/api/stop', {});
+// После неудачи возвращаемся к тем же вариантам, после готового ролика — к новой теме
+$('again').onclick = () => {
+  const retry = filmingIdea && (state.run.error || state.run.stopped);
+  dismissed = state.run.started; show(retry ? 'ideas' : 'form'); drawForm(); drawIdeas();
+  if (!retry) $('prompt').focus();
+};
+
+let lost = false;
+const tick = async () => {
+  try { draw(await call('/api/state')); if (lost) { lost = false; fail(''); } }
+  catch { lost = true; fail('Страница потеряла связь с агентом. Запустите его снова: python -m videoagent ui'); }
+  setTimeout(tick, state?.run?.active ? 700 : 3000);
+};
+setInterval(() => { frameNo++; if (state?.run?.active) drawViewer(); }, 1300);
+drawForm(); drawIdeas();
+tick();
+</script>
+</body>
+</html>

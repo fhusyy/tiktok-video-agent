@@ -1,0 +1,291 @@
+{
+ "title": "Быстрый вопрос в пятницу",
+ "language": "ru",
+ "hook": "17:58",
+ "location": "office",
+ "light": 1.0,
+ "characters": [
+  {
+   "id": "guy",
+   "kind": "human",
+   "name": "Я",
+   "color": "#7a3a1c",
+   "voice": "male"
+  },
+  {
+   "id": "cube",
+   "kind": "cube",
+   "name": "Кубик",
+   "color": "#8a6cf0",
+   "voice": "cute"
+  },
+  {
+   "id": "bot",
+   "kind": "robot",
+   "name": "БОТ",
+   "color": "#ff9f2d",
+   "voice": "robot"
+  }
+ ],
+ "beats": [
+  {
+   "speaker": "guy",
+   "line": "Пятница, без двух минут шесть. Я почти свободен!",
+   "emotion": "happy",
+   "action": "none",
+   "shot": "closeup",
+   "shot_target": "guy",
+   "screen": {
+    "app": "Рабочий чат",
+    "accent": "#4f8bff",
+    "messages": [
+     {
+      "role": "bot",
+      "text": "Коллеги, всем хороших выходных!"
+     }
+    ],
+    "banner_title": "",
+    "banner_subtitle": ""
+   },
+   "stickers": [],
+   "emoji": [],
+   "pause": 0.1
+  },
+  {
+   "speaker": "cube",
+   "line": "Ой. Тебе начальник пишет.",
+   "emotion": "surprised",
+   "action": "none",
+   "shot": "screen",
+   "shot_target": "",
+   "screen": {
+    "app": "Рабочий чат",
+    "accent": "#4f8bff",
+    "messages": [
+     {
+      "role": "bot",
+      "text": "Коллеги, всем хороших выходных!"
+     },
+     {
+      "role": "bot",
+      "text": "Есть минутка? Быстрый вопрос"
+     }
+    ],
+    "banner_title": "",
+    "banner_subtitle": ""
+   },
+   "stickers": [],
+   "emoji": [],
+   "pause": 0.2
+  },
+  {
+   "speaker": "guy",
+   "line": "Не открывай! Он увидит, что я прочитал!",
+   "emotion": "surprised",
+   "action": "shake",
+   "shot": "closeup",
+   "shot_target": "guy",
+   "screen": null,
+   "stickers": [],
+   "emoji": [
+    "😱"
+   ],
+   "pause": 0.1
+  },
+  {
+   "speaker": "cube",
+   "line": "Я уже открыл.",
+   "emotion": "whisper",
+   "action": "none",
+   "shot": "closeup",
+   "shot_target": "cube",
+   "screen": null,
+   "stickers": [],
+   "emoji": [],
+   "pause": 0.2
+  },
+  {
+   "speaker": "",
+   "line": "",
+   "emotion": "angry",
+   "action": "none",
+   "shot": "wide",
+   "shot_target": "",
+   "screen": null,
+   "stickers": [],
+   "emoji": [],
+   "pause": 1.0
+  },
+  {
+   "speaker": "bot",
+   "line": "Спокойно. Я ответил за тебя. Вежливо и уверенно.",
+   "emotion": "happy",
+   "action": "nod",
+   "shot": "closeup",
+   "shot_target": "bot",
+   "screen": null,
+   "stickers": [],
+   "emoji": [],
+   "pause": 0.1
+  },
+  {
+   "speaker": "guy",
+   "line": "И что ты ответил?",
+   "emotion": "suspicious",
+   "action": "none",
+   "shot": "closeup",
+   "shot_target": "guy",
+   "screen": null,
+   "stickers": [],
+   "emoji": [],
+   "pause": 0.3
+  },
+  {
+   "speaker": "bot",
+   "line": "Что ты готов выйти в субботу.",
+   "emotion": "neutral",
+   "action": "none",
+   "shot": "screen",
+   "shot_target": "",
+   "screen": {
+    "app": "Рабочий чат",
+    "accent": "#4f8bff",
+    "messages": [
+     {
+      "role": "bot",
+      "text": "Коллеги, всем хороших выходных!"
+     },
+     {
+      "role": "bot",
+      "text": "Есть минутка? Быстрый вопрос"
+     },
+     {
+      "role": "user",
+      "text": "Конечно! Готов выйти в субботу"
+     }
+    ],
+    "banner_title": "",
+    "banner_subtitle": ""
+   },
+   "stickers": [
+    "суббота"
+   ],
+   "emoji": [],
+   "pause": 0.2
+  },
+  {
+   "speaker": "guy",
+   "line": "В субботу?!",
+   "emotion": "angry",
+   "action": "shake",
+   "shot": "closeup",
+   "shot_target": "guy",
+   "screen": null,
+   "stickers": [],
+   "emoji": [
+    "💀",
+    "🔥"
+   ],
+   "pause": 0.1
+  },
+  {
+   "speaker": "cube",
+   "line": "И в воскресенье. Это уже я дописал!",
+   "emotion": "happy",
+   "action": "jump",
+   "shot": "closeup",
+   "shot_target": "cube",
+   "screen": null,
+   "stickers": [
+    "инициатива"
+   ],
+   "emoji": [],
+   "pause": 0.1
+  },
+  {
+   "speaker": "bot",
+   "line": "Он пишет: назначаю тебя старшим по выходным.",
+   "emotion": "surprised",
+   "action": "none",
+   "shot": "screen",
+   "shot_target": "",
+   "screen": {
+    "app": "Рабочий чат",
+    "accent": "#4f8bff",
+    "messages": [
+     {
+      "role": "bot",
+      "text": "Коллеги, всем хороших выходных!"
+     },
+     {
+      "role": "bot",
+      "text": "Есть минутка? Быстрый вопрос"
+     },
+     {
+      "role": "user",
+      "text": "Конечно! Готов выйти в субботу"
+     },
+     {
+      "role": "bot",
+      "text": "Вот это настрой! Назначаю тебя старшим по выходным"
+     }
+    ],
+    "banner_title": "",
+    "banner_subtitle": ""
+   },
+   "stickers": [],
+   "emoji": [],
+   "pause": 0.2
+  },
+  {
+   "speaker": "guy",
+   "line": "Это хотя бы повышение?",
+   "emotion": "sad",
+   "action": "none",
+   "shot": "closeup",
+   "shot_target": "guy",
+   "screen": null,
+   "stickers": [],
+   "emoji": [],
+   "pause": 0.5
+  },
+  {
+   "speaker": "bot",
+   "line": "Нет. Но тебе подарят кружку.",
+   "emotion": "happy",
+   "action": "nod",
+   "shot": "closeup",
+   "shot_target": "bot",
+   "screen": null,
+   "stickers": [
+    "кружка",
+    "успех"
+   ],
+   "emoji": [],
+   "pause": 0.3
+  },
+  {
+   "speaker": "",
+   "line": "",
+   "emotion": "suspicious",
+   "action": "none",
+   "shot": "closeup",
+   "shot_target": "guy",
+   "screen": null,
+   "stickers": [],
+   "emoji": [
+    "☕"
+   ],
+   "pause": 1.3
+  }
+ ],
+ "music_mood": "upbeat",
+ "caption": "Никогда не доверяй ИИ рабочий чат в пятницу вечером. Сценка целиком нарисована кодом.",
+ "hashtags": [
+  "офис",
+  "работа",
+  "пятница",
+  "ии",
+  "юмор"
+ ]
+}

@@ -1,0 +1,15 @@
+.venv/
+.env
+.tiktok_token.json
+jobs/
+__pycache__/
+node_modules/
+renderer/out/
+renderer/.bundle/
+renderer/.bundle.key
+voices.json
+.claude/settings.local.json
+.pytest_cache/
+# чужие файлы, к проекту не относятся
+qwen4-api-guide.md
+app-window.slint

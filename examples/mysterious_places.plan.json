@@ -1,0 +1,91 @@
+{
+  "title": "5 самых загадочных мест на Земле",
+  "language": "ru",
+  "hook": "5 мест, которые не объяснить",
+  "music_mood": "mysterious",
+  "scenes": [
+    {
+      "narration": "Эти пять мест веками сводили учёных с ума. А первое переписало историю.",
+      "visual_prompt": "Earth seen from orbit at night with glowing mysterious ancient symbols faintly lit on continents, cinematic, photorealistic, deep teal and amber color grade, volumetric haze, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "earth from space",
+      "motion": "zoom_in",
+      "on_screen_text": ""
+    },
+    {
+      "narration": "Пятое. Долина Смерти. Камни весом в сотни килограммов сами ползут по высохшему озеру.",
+      "visual_prompt": "A large rock on a cracked dry lakebed with a long trail behind it, Racetrack Playa, Death Valley at dawn, low sun casting long shadows, mountains in background, cinematic photorealistic, teal and amber grade, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "desert dry lake",
+      "motion": "pan_right",
+      "on_screen_text": "№5"
+    },
+    {
+      "narration": "Разгадка: зимой их толкает ветер по тонкой корке льда.",
+      "visual_prompt": "Thin sheets of ice floating over a shallow desert lake at sunrise, a stone sliding with wind, frost sparkling, close low angle, cinematic photorealistic, teal and amber grade, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "ice desert sunrise",
+      "motion": "zoom_out",
+      "on_screen_text": ""
+    },
+    {
+      "narration": "Четвёртое. Остров Пасхи. Почти тысяча статуй, и по легенде они сами дошли до берега.",
+      "visual_prompt": "Row of giant moai stone statues on Easter Island at stormy sunset, dramatic clouds, ocean behind, low angle heroic shot, cinematic photorealistic, teal and amber grade, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "easter island moai",
+      "motion": "pan_left",
+      "on_screen_text": "№4"
+    },
+    {
+      "narration": "Третье. Плато Наска. Рисунки, которые целиком видно только с неба.",
+      "visual_prompt": "Aerial view of the Nazca lines hummingbird geoglyph etched into a vast reddish desert plateau, morning haze, top-down drone perspective, cinematic photorealistic, teal and amber grade, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "desert aerial",
+      "motion": "zoom_out",
+      "on_screen_text": "№3"
+    },
+    {
+      "narration": "Второе. Стоунхендж. Камни тащили за двести километров. Без колёс.",
+      "visual_prompt": "Stonehenge at misty blue hour, massive standing stones silhouetted against a glowing horizon, fog rolling across the grass, cinematic photorealistic, teal and amber grade, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "stonehenge fog",
+      "motion": "pan_up",
+      "on_screen_text": "№2"
+    },
+    {
+      "narration": "И первое. Гёбекли-Тепе. Храм на шесть тысяч лет старше Стоунхенджа.",
+      "visual_prompt": "Ancient megalithic T-shaped stone pillars carved with animal reliefs at Gobekli Tepe, excavated circular enclosure, warm torch-like light, dust particles in the air, cinematic photorealistic, teal and amber grade, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "ancient ruins",
+      "motion": "zoom_in",
+      "on_screen_text": "№1"
+    },
+    {
+      "narration": "Его построили охотники, которые ещё не знали ни письма, ни земледелия.",
+      "visual_prompt": "Prehistoric hunter-gatherers in fur clothing carving a huge stone pillar by firelight at night, sparks and smoke, epic scale, cinematic photorealistic, teal and amber grade, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "campfire night",
+      "motion": "pan_left",
+      "on_screen_text": "11 600 ЛЕТ"
+    },
+    {
+      "narration": "Так кто их этому научил? Пишите версии в комментариях.",
+      "visual_prompt": "A lone figure standing before a giant ancient stone pillar under a starry night sky with the Milky Way, mysterious atmosphere, cinematic photorealistic, teal and amber grade, film grain, vertical 9:16 composition",
+      "visual_source": "ai_image",
+      "stock_query": "milky way night",
+      "motion": "zoom_in",
+      "on_screen_text": ""
+    }
+  ],
+  "caption": "Номер один старше пирамид на 7 тысяч лет 🤯 А какое место удивило тебя?",
+  "hashtags": [
+    "загадки",
+    "история",
+    "интересныефакты",
+    "гёбеклитепе",
+    "стоунхендж",
+    "наска",
+    "факты",
+    "рекомендации"
+  ]
+}

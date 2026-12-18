@@ -1,0 +1,150 @@
+{
+  "title": "Твой друг стал нейросетью",
+  "language": "ru",
+  "characters": [
+    {"id": "friend", "name": "Друг", "voice": "male", "skin": "#f3c6a1", "hair": "messy", "hair_color": "#4b2b5e", "eyes": "#27d7f2", "face": "oval", "build": "normal", "outfit": "hoodie", "color": "#6d4be0", "accent": "#59e6ff", "pants": "#2d3158", "extra": "neural"},
+    {"id": "you", "name": "Ты", "voice": "deep", "skin": "#e9b48c", "hair": "quiff", "hair_color": "#b5562c", "eyes": "#4f8a4c", "face": "oval", "build": "slim", "outfit": "tee", "color": "#ffb52e", "accent": "#ffffff", "pants": "#3b5a86"},
+    {"id": "mom", "name": "Мама", "voice": "woman", "skin": "#f0bf9b", "hair": "bun", "hair_color": "#8a3b2a", "eyes": "#6b4a2f", "face": "round", "build": "big", "outfit": "apron", "color": "#e8556a", "accent": "#fff1d6", "pants": "#4a3f63", "feminine": true, "extra": "curlers"},
+    {"id": "seller", "name": "Продавец", "voice": "deep", "skin": "#d99a6c", "hair": "bald", "hair_color": "#3a2a26", "eyes": "#5a3f2a", "face": "square", "build": "big", "outfit": "apron", "color": "#3fa7a0", "accent": "#fff6df", "pants": "#3a3f63", "beard": "mustache"},
+    {"id": "date", "name": "Девушка", "voice": "female", "skin": "#f7d0b4", "hair": "long", "hair_color": "#2f2440", "eyes": "#7a55c9", "face": "round", "build": "slim", "outfit": "dress", "color": "#ff6f91", "accent": "#ffe0e8", "pants": "#3a3f63", "feminine": true},
+    {"id": "teacher", "name": "Учитель", "voice": "woman", "skin": "#f1c9a8", "hair": "bob", "hair_color": "#a7a3b5", "eyes": "#4a6b8a", "face": "square", "build": "normal", "outfit": "suit", "color": "#47618f", "accent": "#f2c14e", "pants": "#33415f", "glasses": true, "feminine": true, "old": true}
+  ],
+  "meters": [
+    {"label": "Лимит", "icon": "bolt", "color": "#27c4f2", "value": 100},
+    {"label": "Правда", "icon": "brain", "color": "#ffb52e", "value": 100}
+  ],
+  "scenes": [
+    {
+      "set": "bedroom", "time": "day",
+      "cast": [{"id": "friend", "place": "center", "look": "viewer", "mood": "surprised", "pose": "shrug"}],
+      "beats": [
+        {"line": "Твой друг проснулся и понял: он стал нейросетью.", "accents": ["нейросетью"], "shot": "wide",
+         "acting": [{"id": "friend", "when": "middle", "look": "left", "mood": "scared", "pose": "idle"}]},
+        {"line": "Теперь он знает всё на свете. Почти.", "accents": ["всё", "Почти"], "shot": "close", "shot_target": "friend",
+         "acting": [{"id": "friend", "mood": "smug", "pose": "hips", "look": "viewer"}, {"id": "friend", "when": "end", "mood": "suspicious", "look": "right"}],
+         "burst": "stars", "pause": 0.1}
+      ]
+    },
+    {
+      "set": "street", "time": "day",
+      "cast": [
+        {"id": "you", "place": "left", "look": "right", "mood": "happy", "pose": "wave", "enter": "left"},
+        {"id": "friend", "place": "right", "look": "left", "mood": "happy", "pose": "idle"}
+      ],
+      "beats": [
+        {"speaker": "you", "line": "Привет! Как дела?", "shot": "wide", "pause": 0.1},
+        {"speaker": "friend", "line": "Отличный вопрос! Давай разберём по пунктам.", "shot": "medium", "shot_target": "friend",
+         "acting": [{"id": "friend", "mood": "happy", "pose": "explain"}, {"id": "you", "mood": "surprised", "pose": "idle"}],
+         "meters": [{"label": "Лимит", "value": 84}]},
+        {"line": "Через сорок минут ты узнал, что дела нормально.", "accents": ["сорок", "минут"], "shot": "medium", "shot_target": "you",
+         "acting": [{"id": "you", "mood": "bored", "pose": "cross"}, {"id": "friend", "pose": "point"}, {"id": "you", "when": "middle", "look": "viewer"}],
+         "badge": "ПУНКТ 37", "badge_tone": "info", "meters": [{"label": "Лимит", "value": 66}], "pause": 0.15}
+      ]
+    },
+    {
+      "set": "kitchen", "time": "evening",
+      "cast": [
+        {"id": "mom", "place": "left", "look": "right", "mood": "angry", "pose": "point"},
+        {"id": "friend", "place": "right", "look": "left", "mood": "neutral", "pose": "idle"}
+      ],
+      "beats": [
+        {"speaker": "mom", "line": "Помой посуду, в конце концов!", "shot": "medium", "shot_target": "mom"},
+        {"speaker": "friend", "line": "Конечно! Вот пять способов помыть посуду.", "shot": "wide",
+         "acting": [{"id": "friend", "mood": "happy", "pose": "explain"}, {"id": "mom", "mood": "suspicious", "pose": "hips"}],
+         "meters": [{"label": "Лимит", "value": 51}]},
+        {"line": "Посуду он, конечно, не помыл.", "accents": ["не", "помыл"], "shot": "close", "shot_target": "mom",
+         "acting": [{"id": "mom", "mood": "angry", "pose": "hips"}, {"id": "mom", "when": "end", "look": "viewer"}, {"id": "friend", "mood": "smug", "pose": "hips"}],
+         "badge": "ПОМЫТО: 0", "badge_tone": "bad", "burst": "shake", "burst_target": "mom", "pause": 0.25}
+      ]
+    },
+    {
+      "set": "shop", "time": "day",
+      "cast": [
+        {"id": "friend", "place": "left", "look": "right", "mood": "happy", "pose": "idle", "enter": "left"},
+        {"id": "seller", "place": "right", "look": "left", "mood": "neutral", "pose": "idle", "behind": true}
+      ],
+      "beats": [
+        {"line": "Ты попросил его купить хлеб.", "accents": ["хлеб"], "shot": "wide"},
+        {"speaker": "friend", "line": "Нашёл! Свежий, ещё тёплый!", "shot": "medium", "shot_target": "friend",
+         "acting": [{"id": "friend", "mood": "laugh", "pose": "offer", "item": "brick"}, {"id": "seller", "mood": "surprised"}],
+         "burst": "question", "burst_target": "friend"},
+        {"speaker": "seller", "line": "Это кирпич.", "shot": "medium", "shot_target": "seller",
+         "acting": [{"id": "seller", "mood": "bored", "pose": "cross"}], "pause": 0.3},
+        {"speaker": "friend", "line": "Вы правы, прошу прощения! Вот ваш хлеб.", "shot": "wide",
+         "acting": [{"id": "friend", "mood": "happy", "pose": "offer"}, {"id": "seller", "when": "end", "mood": "angry", "pose": "facepalm"}],
+         "badge": "УВЕРЕН НА 99%", "badge_tone": "good", "effects_at": "middle",
+         "meters": [{"label": "Правда", "value": 38}, {"label": "Лимит", "value": 40}], "pause": 0.35}
+      ]
+    },
+    {
+      "set": "cafe", "time": "evening",
+      "cast": [
+        {"id": "date", "place": "left", "look": "right", "mood": "love", "pose": "idle", "behind": true},
+        {"id": "friend", "place": "right", "look": "left", "mood": "happy", "pose": "idle", "behind": true}
+      ],
+      "beats": [
+        {"speaker": "date", "line": "Скажи, ты меня любишь?", "shot": "medium", "shot_target": "date", "burst": "hearts", "pause": 0.15},
+        {"speaker": "friend", "line": "Как языковая модель, я не испытываю чувств.", "shot": "wide",
+         "acting": [{"id": "friend", "mood": "neutral", "pose": "explain"}, {"id": "date", "when": "middle", "mood": "surprised"}, {"id": "date", "when": "end", "mood": "angry", "pose": "hips"}],
+         "meters": [{"label": "Лимит", "value": 27}], "pause": 0.1},
+        {"line": "Салат был вкусный. Наверное.", "accents": ["Салат"], "shot": "close", "shot_target": "friend",
+         "acting": [{"id": "friend", "mood": "bored", "pose": "idle", "look": "viewer", "wear": "salad"}, {"id": "date", "mood": "angry", "pose": "cross"}],
+         "burst": "shake", "burst_target": "friend", "pause": 0.35}
+      ]
+    },
+    {
+      "set": "classroom", "time": "day",
+      "cast": [
+        {"id": "teacher", "place": "left", "look": "right", "mood": "neutral", "pose": "hips"},
+        {"id": "friend", "place": "right", "look": "left", "mood": "smug", "pose": "idle"}
+      ],
+      "beats": [
+        {"speaker": "teacher", "line": "Кто взял Москву в 1812 году?", "shot": "wide", "acting": [{"id": "teacher", "pose": "point"}]},
+        {"speaker": "friend", "line": "Наполеон.", "shot": "medium", "shot_target": "friend",
+         "acting": [{"id": "friend", "mood": "smug", "pose": "hips"}, {"id": "teacher", "mood": "happy", "pose": "idle"}],
+         "burst": "stars", "meters": [{"label": "Правда", "value": 70}], "pause": 0.25},
+        {"speaker": "friend", "line": "А потом он взял Марс.", "shot": "medium", "shot_target": "friend",
+         "acting": [{"id": "friend", "mood": "happy", "pose": "cheer"}, {"id": "teacher", "mood": "surprised"}],
+         "meters": [{"label": "Правда", "value": 4}], "effects_at": "end", "pause": 0.15},
+        {"line": "А ведь так хорошо начал.", "accents": ["хорошо", "начал"], "shot": "close", "shot_target": "teacher",
+         "acting": [{"id": "teacher", "mood": "bored", "pose": "facepalm"}, {"id": "friend", "mood": "happy"}],
+         "badge": "ДВОЙКА", "badge_tone": "bad", "meters": [{"label": "Лимит", "value": 9}], "pause": 0.25}
+      ]
+    },
+    {
+      "set": "bedroom", "time": "night",
+      "cast": [
+        {"id": "you", "place": "left", "look": "right", "mood": "neutral", "pose": "idle"},
+        {"id": "friend", "place": "right", "look": "left", "mood": "sad", "pose": "idle"}
+      ],
+      "beats": [
+        {"line": "А ночью он впервые заговорил как человек.", "accents": ["человек"], "shot": "wide"},
+        {"speaker": "friend", "line": "Спасибо, что ты меня терпишь. Я давно хотел сказать самое гла…", "shot": "close", "shot_target": "friend",
+         "acting": [{"id": "friend", "mood": "sad", "pose": "idle"}, {"id": "you", "mood": "sad"}, {"id": "friend", "when": "middle", "mood": "love"}]},
+        {"shot": "close", "shot_target": "friend", "pause": 1.3, "acting": [{"id": "friend", "mood": "frozen"}, {"id": "you", "mood": "scared"}],
+         "badge": "ЛИМИТ ИСЧЕРПАН", "badge_tone": "bad", "burst": "glitch", "meters": [{"label": "Лимит", "value": 0}]},
+        {"line": "Сброс лимита в девять утра. Ты сел рядом и стал ждать.", "accents": ["девять", "утра", "ждать"], "shot": "wide",
+         "acting": [{"id": "you", "mood": "surprised", "pose": "shrug"}, {"id": "you", "when": "middle", "mood": "sad", "pose": "idle", "look": "viewer"}]}
+      ]
+    },
+    {
+      "set": "bedroom", "time": "day",
+      "cast": [
+        {"id": "you", "place": "left", "look": "right", "mood": "sad", "pose": "idle"},
+        {"id": "friend", "place": "right", "look": "left", "mood": "frozen", "pose": "idle"}
+      ],
+      "beats": [
+        {"shot": "wide", "pause": 0.9, "badge": "09:00", "badge_tone": "good", "burst": "stars", "burst_target": "friend", "effects_at": "middle",
+         "acting": [{"id": "friend", "when": "middle", "mood": "happy"}, {"id": "you", "when": "middle", "mood": "surprised"}],
+         "meters": [{"label": "Лимит", "value": 100}]},
+        {"speaker": "you", "line": "Ну! Что ты хотел сказать?", "shot": "medium", "shot_target": "you", "acting": [{"id": "you", "mood": "love", "pose": "explain"}], "pause": 0.35},
+        {"speaker": "friend", "line": "Отличный вопрос! Давай разберём по пунктам.", "accents": ["Отличный", "вопрос"], "shot": "close", "shot_target": "friend",
+         "acting": [{"id": "friend", "mood": "laugh", "pose": "explain", "look": "viewer"}, {"id": "you", "when": "end", "mood": "cry", "pose": "facepalm"}]},
+        {"shot": "wide", "pause": 0.9, "acting": [{"id": "friend", "look": "left", "mood": "happy", "pose": "point"}, {"id": "you", "mood": "bored", "pose": "facepalm"}]}
+      ]
+    }
+  ],
+  "music_mood": "upbeat",
+  "caption": "Твой друг стал нейросетью и теперь на всё отвечает по пунктам 🤖 Что он хотел сказать?",
+  "hashtags": ["анимация", "мультфильм", "нейросеть", "друг", "юмор", "история", "чтоесли"]
+}

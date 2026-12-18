@@ -1,0 +1,24 @@
+{
+  "name": "videoagent-renderer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "@remotion/three": "4.0.550",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.550",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/three": "0.187.0",
+    "typescript": "^5.9"
+  }
+}

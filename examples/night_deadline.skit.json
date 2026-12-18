@@ -1,0 +1,32 @@
+{
+  "title": "Тестовое к девяти утра",
+  "language": "ru",
+  "hook": "03:12",
+  "characters": [
+    {"id": "guy", "kind": "human", "name": "Я", "color": "#7a3a1c", "voice": "male"},
+    {"id": "cube", "kind": "cube", "name": "Кубик", "color": "#e8794f", "voice": "cute"},
+    {"id": "bot", "kind": "robot", "name": "БОТ", "color": "#2dd4a7", "voice": "robot"}
+  ],
+  "beats": [
+    {"speaker": "guy", "line": "Тестовое сдавать в девять утра. Агент, который сам делает ролики.", "emotion": "neutral", "action": "none", "shot": "closeup", "shot_target": "guy",
+     "screen": {"app": "Нейрочат", "accent": "#e8794f", "messages": [{"role": "user", "text": "Сделай агента: промпт на входе, готовый ролик в ТикТоке на выходе"}, {"role": "bot", "text": "Конечно! Начнём с простого слайд-шоу из картинок…"}], "banner_title": "", "banner_subtitle": ""},
+     "stickers": [], "emoji": [], "pause": 0.1},
+    {"speaker": "cube", "line": "Уже готово! Картинки, голос, субтитры!", "emotion": "happy", "action": "bounce", "shot": "closeup", "shot_target": "cube", "screen": null, "stickers": [], "emoji": [], "pause": 0.1},
+    {"speaker": "guy", "line": "Это слайд-шоу. Ещё и субтитры на жёлтой плашке.", "emotion": "sad", "action": "none", "shot": "screen", "shot_target": "", "screen": null, "stickers": ["слайд-шоу", "жёлтая плашка"], "emoji": [], "pause": 0.2},
+    {"speaker": "bot", "line": "Могу сгенерировать видео нейросетью. Всего девять долларов за сцену.", "emotion": "suspicious", "action": "nod", "shot": "closeup", "shot_target": "bot", "screen": null, "stickers": [], "emoji": [], "pause": 0.1},
+    {"speaker": "guy", "line": "Девять?! У меня бюджет ноль!", "emotion": "angry", "action": "shake", "shot": "closeup", "shot_target": "guy", "screen": null, "stickers": [], "emoji": ["💸", "😱"], "pause": 0.1},
+    {"speaker": "", "line": "", "emotion": "neutral", "action": "none", "shot": "wide", "shot_target": "", "screen": null, "stickers": [], "emoji": [], "pause": 0.8},
+    {"speaker": "cube", "line": "Тогда рисуем всё кодом. Комнату, свет, камеру и нас!", "emotion": "surprised", "action": "jump", "shot": "closeup", "shot_target": "cube", "screen": null, "stickers": ["Three.js", "Remotion", "код"], "emoji": [], "pause": 0.1},
+    {"speaker": "bot", "line": "Нас тоже нарисуют кодом?", "emotion": "surprised", "action": "none", "shot": "desk", "shot_target": "", "screen": null, "stickers": [], "emoji": [], "pause": 0.1},
+    {"speaker": "cube", "line": "Нас уже нарисовали.", "emotion": "suspicious", "action": "nod", "shot": "closeup", "shot_target": "cube", "screen": null, "stickers": [], "emoji": [], "pause": 0.3},
+    {"speaker": "guy", "line": "Ну конечно. Лимит закончился.", "emotion": "sad", "action": "none", "shot": "screen", "shot_target": "",
+     "screen": {"app": "Нейрочат", "accent": "#e8794f", "messages": [{"role": "user", "text": "Сделай агента: промпт на входе, готовый ролик в ТикТоке на выходе"}, {"role": "bot", "text": "Конечно! Начнём с простого слайд-шоу из картинок…"}, {"role": "user", "text": "Теперь сделай 3D-сценку с персонажами"}], "banner_title": "Лимит исчерпан", "banner_subtitle": "Сброс в 8:00"},
+     "stickers": [], "emoji": ["💀"], "pause": 0.2},
+    {"speaker": "bot", "line": "Тихо. Ролик-то уже готов.", "emotion": "whisper", "action": "none", "shot": "closeup", "shot_target": "bot", "screen": null, "stickers": [], "emoji": [], "pause": 0.1},
+    {"speaker": "guy", "line": "Подожди. А где он?", "emotion": "surprised", "action": "none", "shot": "closeup", "shot_target": "guy", "screen": null, "stickers": [], "emoji": [], "pause": 0.1},
+    {"speaker": "cube", "line": "Ты его сейчас смотришь!", "emotion": "happy", "action": "jump", "shot": "wide", "shot_target": "", "screen": null, "stickers": ["тестовое", "сдано"], "emoji": ["🎉", "✨"], "pause": 0.6}
+  ],
+  "music_mood": "upbeat",
+  "caption": "Когда тестовое надо сдать к девяти утра, а ИИ предлагает слайд-шоу. Этот ролик целиком собран кодом: 3D-сцена, голоса, монтаж.",
+  "hashtags": ["ии", "нейросети", "программирование", "3d", "тестовое"]
+}

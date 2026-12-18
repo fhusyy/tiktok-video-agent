@@ -1,0 +1,8 @@
+anthropic>=2.20
+pydantic>=2
+edge-tts>=7.2
+pillow
+numpy
+requests
+imageio-ffmpeg
+python-dotenv
