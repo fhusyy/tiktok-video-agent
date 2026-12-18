@@ -5,7 +5,7 @@ export type CharacterKind = 'cube' | 'robot' | 'human';
 export type Emotion = 'neutral' | 'happy' | 'angry' | 'sad' | 'surprised' | 'suspicious' | 'whisper';
 export type Action = 'none' | 'jump' | 'shake' | 'nod' | 'bounce';
 
-export type LocationName = 'night_room' | 'office' | 'kitchen' | 'street';
+export type LocationName = 'cozy_room' | 'night_room' | 'office' | 'kitchen' | 'street';
 
 export type Character = {
   id: string;
@@ -26,8 +26,8 @@ export type Beat = {
 
 export type Shot = {
   start: number;
-  name: 'wide' | 'desk' | 'closeup' | 'screen';
-  target: string; // для closeup — id персонажа
+  name: 'wide' | 'desk' | 'closeup' | 'medium' | 'screen' | 'insert';
+  target: string; // для closeup и medium — id персонажа, для insert — предмет (lamp, glass…)
 };
 
 export type ChatMessage = {role: 'user' | 'bot'; text: string};

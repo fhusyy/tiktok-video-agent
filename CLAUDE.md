@@ -40,7 +40,7 @@
 1. Напиши сценарий в `plans/<короткое-имя>.skit.json` по схеме `SkitPlan` из `videoagent/models.py`.
    Образец: `examples/night_deadline.skit.json`. Правила — `SKIT_SYSTEM` в `videoagent/brain.py`:
    конфликт и панчлайн, реплики 3-12 слов, чередование планов, экран ноутбука задан на первом бите.
-   Локацию (`location`: night_room, office, kitchen, street) выбирай под сюжет.
+   Локацию (`location`: cozy_room, night_room, office, kitchen, street) выбирай под сюжет.
 2. Запусти `.venv/Scripts/python -m videoagent preview plans/<имя>.skit.json`. Команда напечатает путь к раскадровке.
 3. Самопроверка: посмотри раскадровку инструментом Read как придирчивый зритель. Критерии — `SKIT_REVIEW_SYSTEM`
    в `brain.py`: лица не закрыты, эмоция совпадает с репликой, нет одинаковых планов подряд, работает панчлайн.

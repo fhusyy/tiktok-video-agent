@@ -44,8 +44,8 @@ CharacterKind = Literal["cube", "robot", "human"]
 VoicePreset = Literal["male", "deep", "female", "cute", "robot"]
 Emotion = Literal["neutral", "happy", "angry", "sad", "surprised", "suspicious", "whisper"]
 Action = Literal["none", "jump", "shake", "nod", "bounce"]
-ShotName = Literal["wide", "desk", "closeup", "screen"]
-Location = Literal["night_room", "office", "kitchen", "street"]
+ShotName = Literal["wide", "desk", "closeup", "medium", "screen", "insert"]
+Location = Literal["cozy_room", "night_room", "office", "kitchen", "street"]
 
 
 class SkitCharacter(BaseModel):
@@ -55,7 +55,7 @@ class SkitCharacter(BaseModel):
         "robot — робот с экраном вместо лица на столе. Маскотов не больше двух."
     )
     name: str = Field(description="Имя для подписи (у робота пишется на груди, до 6 букв).")
-    color: str = Field(description="Основной цвет в HEX, например #d97757.")
+    color: str = Field(description="Основной цвет в HEX, например #d97757. Кубик всегда оранжевый, цвет задаётся для робота.")
     voice: VoicePreset = Field(description="Голос; у разных персонажей должны быть разные голоса.")
 
 
@@ -78,10 +78,11 @@ class SkitBeat(BaseModel):
     emotion: Emotion
     action: Action = Field(description="Движение говорящего в начале реплики.")
     shot: ShotName = Field(
-        description="wide — общий план; desk — стол с маскотами; closeup — крупный план персонажа "
-        "(shot_target); screen — через плечо на экран ноутбука."
+        description="wide — общий план; desk — стол с маскотами; closeup — крупный план персонажа (shot_target); "
+        "medium — средний план персонажа по пояс (shot_target); screen — через плечо на экран ноутбука; "
+        "insert — врезка предмета на столе крупно (shot_target: lamp, glass, pencils, books, plant, notes)."
     )
-    shot_target: str = Field(description="id персонажа для closeup, иначе пусто.")
+    shot_target: str = Field(description="id персонажа для closeup и medium, предмет для insert, иначе пусто.")
     screen: SkitScreen | None = Field(description="Новое состояние экрана ноутбука с этого момента или null.")
     stickers: list[str] = Field(description="2-4 слова-наклейки, вылетающие на экран, или пустой список.")
     emoji: list[str] = Field(description="1-3 эмодзи для всплеска или пустой список.")
@@ -93,8 +94,9 @@ class SkitPlan(BaseModel):
     language: Literal["ru", "en"]
     hook: str = Field(description="Крупный текст на первые 1.5-2 секунды: время, цифра или 1-4 слова.")
     location: Location = Field(
-        default="night_room",
-        description="Где происходит сценка: night_room — ночная комната с огнями города; office — светлый офис днём; "
+        default="cozy_room",
+        description="Где происходит сценка: cozy_room — уютная комната вечером, лампа, книги, гирлянда (по умолчанию); "
+        "night_room — ночная комната с огнями города; office — светлый офис днём; "
         "kitchen — уютная кухня на закате; street — столик уличного кафе. Выбирай под сюжет.",
     )
     light: float = Field(default=1.0, description="Яркость сцены: 1 — обычная, 0.7 — темнее, 1.5 — светлее.")

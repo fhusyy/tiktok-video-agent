@@ -77,6 +77,8 @@ export type Pose = {
   amp: number; // раскрытие рта по голосу
   gesture: number; // 0..1 — насколько подняты руки
   face: Face;
+  kick: number; // затухающая «пружина» после начала реплики: реакция с перехлёстом, а не мгновенная смена позы
+  gaze: number; // -1..1 — куда смотрят зрачки (влево/вправо)
 };
 
 const LOOK_BLEND = 0.55; // насколько персонаж поворачивается к говорящему
@@ -135,6 +137,22 @@ const moveOf = (me: Placed, beat: Beat | undefined, frame: number): Move => {
   return {y: move.y * keep, roll: move.roll * keep, pitch: move.pitch * keep, stretch: 1 + (move.stretch - 1) * keep};
 };
 
+// Пружина реакции: говорящий «включается» в реплику, слушатель вздрагивает чуть позже
+const KICK_DECAY = 7;
+const KICK_FREQ = 0.42;
+const KICK_DELAY = 4;
+const LISTENER_KICK = 0.45;
+const GAZE_GAIN = 2.2;
+const SACCADE_PERIOD = 37;
+const SACCADE = 0.25;
+
+const kickOf = (me: Placed, beat: Beat | undefined, frame: number) => {
+  if (!beat) return 0;
+  const mine = (beat.speaker || beat.focus) === me.id;
+  const t = frame - beat.start - (mine ? 0 : KICK_DELAY);
+  return t < 0 ? 0 : Math.exp(-t / KICK_DECAY) * Math.sin(t * KICK_FREQ) * (mine ? 1 : LISTENER_KICK);
+};
+
 const BREATH_SPEED = 0.07;
 const BREATH_AMOUNT = 0.006;
 const DRIFT_SPEED = 0.031;
@@ -146,6 +164,8 @@ const TALK_SWAY_SPEED = 0.16;
 const TALK_SWAY = 0.028;
 const TALK_NOD = 0.05;
 const LOUD_TO_GESTURE = 1.5;
+const KICK_PITCH = 0.09;
+const KICK_STRETCH = 0.05;
 
 const drift = (frame: number, phase: number) =>
   HALF * (Math.sin(frame * DRIFT_SPEED + phase) + Math.sin(frame * DRIFT_SPEED * DRIFT_RATIO + phase * DOUBLE));
@@ -168,14 +188,21 @@ export const poseOf = (me: Placed, beats: readonly Beat[], all: readonly Placed[
   const phase = hash(seed) * TWO_PI;
   const move = moveOf(me, at(frame), frame);
   const breath = Math.sin(frame * BREATH_SPEED + phase) * BREATH_AMOUNT;
+  const kick = kickOf(me, at(frame), frame);
+  const yaw = smooth((f) => targetYaw(me, at(f), all), frame, TURN_WINDOW) + drift(frame, phase) * DRIFT_YAW;
+  // Глаза опережают голову: смотрят туда, куда она ещё только поворачивается, плюс редкие короткие «перескоки»
+  const saccade = (hash(Math.floor((frame + phase * 10) / SACCADE_PERIOD) + seed) - HALF) * SACCADE;
+  const gaze = Math.max(-1, Math.min(1, (targetYaw(me, at(frame), all) - yaw) * GAZE_GAIN + saccade));
   return {
     y: move.y,
-    yaw: smooth((f) => targetYaw(me, at(f), all), frame, TURN_WINDOW) + drift(frame, phase) * DRIFT_YAW,
+    yaw,
     roll: move.roll + face.tilt + drift(frame, phase + 1) * DRIFT_ROLL + Math.sin(frame * TALK_SWAY_SPEED) * TALK_SWAY * gesture,
-    pitch: move.pitch + amp * TALK_NOD,
-    stretch: move.stretch + breath + gesture * TALK_STRETCH * Math.sin(frame * TALK_SWAY_SPEED * DOUBLE),
+    pitch: move.pitch + amp * TALK_NOD - kick * KICK_PITCH,
+    stretch: move.stretch + breath + gesture * TALK_STRETCH * Math.sin(frame * TALK_SWAY_SPEED * DOUBLE) + kick * KICK_STRETCH,
     amp,
     gesture,
     face,
+    kick,
+    gaze,
   };
 };

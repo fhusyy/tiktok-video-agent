@@ -124,8 +124,8 @@ def problems_in(plan: SkitPlan) -> list[str]:
     for i, b in enumerate(plan.beats):
         if b.speaker and b.speaker not in ids:
             bad.append(f"бит {i}: говорит неизвестный персонаж «{b.speaker}»")
-        if b.shot == "closeup" and b.shot_target not in ids:
-            bad.append(f"бит {i}: крупный план неизвестного персонажа «{b.shot_target}»")
+        if b.shot in ("closeup", "medium") and b.shot_target not in ids:
+            bad.append(f"бит {i}: план неизвестного персонажа «{b.shot_target}»")
     return bad
 
 

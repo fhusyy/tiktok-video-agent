@@ -14,9 +14,9 @@ const ROBOT_FACE_Y = 0.22;
 // Доля поворота «к человеку»: 1 — смотрят прямо на него, 0 — строго вперёд
 const TURN_TO_HUMAN = 0.6;
 
-const SLOT_LEFT_X = -0.43;
+const SLOT_LEFT_X = -0.37;
 const SLOT_LEFT_Z = 0.1;
-const SLOT_RIGHT_X = 0.46;
+const SLOT_RIGHT_X = 0.39;
 const SLOT_RIGHT_Z = 0.12;
 const SLOT_FAR_X = -0.78;
 const SLOT_FAR_Z = 0.18;

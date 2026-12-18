@@ -31,7 +31,7 @@ SAMPLE_TEXT = {
     "robot": "Спокойно. Я ответил вежливо и уверенно.", "woman": "Помой посуду, в конце концов!",
     "narrator": "Твой друг проснулся и понял: он стал нейросетью.",
 }
-PLACES = {"night_room": "ночная комната", "office": "офис днём", "kitchen": "кухня", "street": "уличное кафе"}
+PLACES = {"cozy_room": "уютная комната", "night_room": "ночная комната", "office": "офис днём", "kitchen": "кухня", "street": "уличное кафе"}
 SERVED = re.compile(r"(final\.mp4|cover\.jpg|review/round_\d+/(sheet\.jpg|frame_\d+\.png))")
 JOB_NAME = re.compile(r"\d{8}-\d{6}-[\w-]+")
 LOG_LINES = 200

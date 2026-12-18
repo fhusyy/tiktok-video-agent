@@ -6,15 +6,16 @@ import {blink, type Placed} from '../layout';
 import type {Beat} from '../types';
 import {poseOf, type Face, type Pose} from './animation';
 import {Blush, Brows, Eyes, Mouth, mouthShape} from './faces';
-import {Ball, BlobMesh, Box, capGeometry, Cyl, frontZ, Limb, Skin, spun, type Blob, type V3} from './soft';
+import {Ball, BlobMesh, Box, Cyl, Limb, OutlineContext, type Blob, type V3} from './soft';
 import {glowTexture, makeCanvas} from './textures';
+import {Hero} from './Hero';
 
 const shade = (hex: string, k: number) => `#${new THREE.Color(hex).multiplyScalar(k).getHexString()}`;
 
 // Сжатие и вытягивание с сохранением объёма
 const squashScale = (stretch: number): V3 => [1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch)];
 
-type BodyProps = {c: Placed; pose: Pose; frame: number; seed: number};
+type BodyProps = {c: Placed; pose: Pose; frame: number; seed: number; beats: readonly Beat[]};
 
 // ---------- Кубик ----------
 const CUBE: Blob = {a: 0.108, b: 0.092, c: 0.09, n: 5};
@@ -172,124 +173,7 @@ const Robot = ({c, pose, frame, seed}: BodyProps) => {
   );
 };
 
-// ---------- Человек ----------
-const SKIN = '#f6b189';
-const HAIR = '#6b3218';
-const SHIRT = '#3b4254';
-const SHIRT_DARK = '#2d3342';
-const JEANS = '#3f5f8f';
-const CHAIR = '#a56f48';
-
-const HEAD: Blob = {a: 0.116, b: 0.13, c: 0.112, n: 2.5};
-const HAIR_CAP = {blob: HEAD, up: 1, tilt: 0.52, angle: 1.3, thick: 0.11} as const;
-const BEARD = {blob: HEAD, up: -1, tilt: 0.62, angle: 1.47, thick: 0.05} as const;
-// Чуб: крупные мягкие пряди, зачёсанные набок [x, y, z, rx, ry, rz, наклон]
-const LOCKS: readonly (readonly [number, number, number, number, number, number, number])[] = [
-  [-0.045, 0.122, 0.055, 0.058, 0.036, 0.05, 0.45],
-  [0.02, 0.135, 0.06, 0.064, 0.04, 0.05, 0.15],
-  [0.072, 0.112, 0.045, 0.046, 0.034, 0.046, -0.5],
-  [-0.02, 0.146, 0.0, 0.07, 0.038, 0.06, 0.2],
-  [0.05, 0.138, -0.015, 0.058, 0.036, 0.058, -0.25],
-  [0, 0.125, -0.06, 0.075, 0.038, 0.05, 0],
-];
-
-// Силуэт худи: низ, талия, плечи, ворот
-const TORSO = [[0, -0.2], [0.11, -0.2], [0.148, -0.17], [0.152, -0.04], [0.16, 0.08], [0.15, 0.16], [0.1, 0.215], [0.055, 0.24], [0, 0.245]] as const;
-
-// Ноги и стул: видны только на общем плане. Пол на 0.8 ниже столешницы
-const SeatedLegs = () => (
-  <group>
-    {[-0.078, 0.078].map((x) => (
-      <group key={x}>
-        <Limb a={[x, -0.22, 0.02]} b={[x, -0.235, 0.31]} r={0.057} color={JEANS} rough={0.85} />
-        <Limb a={[x, -0.235, 0.31]} b={[x, -0.68, 0.34]} r={0.05} color={JEANS} rough={0.85} />
-        <Ball p={[x, -0.752, 0.38]} r={[0.052, 0.046, 0.098]} color="#f6f4ef" />
-        <Box p={[x, -0.785, 0.38]} s={[0.104, 0.028, 0.2]} round={0.013} color="#d9534a" />
-      </group>
-    ))}
-    <Box p={[0, -0.31, 0]} s={[0.4, 0.05, 0.38]} round={0.024} color={CHAIR} />
-    <Box p={[0, 0, -0.2]} s={[0.32, 0.24, 0.035]} round={0.017} color={CHAIR} />
-    {[-0.13, 0.13].map((x) => (
-      <Limb key={x} a={[x, -0.3, -0.18]} b={[x, 0.02, -0.2]} r={0.014} color={CHAIR} />
-    ))}
-    {[[-0.16, -0.15], [0.16, -0.15], [-0.16, 0.15], [0.16, 0.15]].map(([x, z]) => (
-      <Limb key={`${x}/${z}`} a={[x, -0.32, z]} b={[x * 1.15, -0.785, z * 1.15]} r={0.016} color={CHAIR} />
-    ))}
-  </group>
-);
-
-type ArmProps = {side: 1 | -1; lift: number};
-
-// Рука: плечо и локоть на месте, кисть лежит на столе и поднимается, когда человек говорит
-const Arm = ({side, lift}: ArmProps) => {
-  const elbow: V3 = [side * (0.215 + lift * 0.01), 0.04 + lift * 0.015, 0.11];
-  const wrist: V3 = [side * (0.135 + lift * 0.05), 0.045 + lift * 0.13, 0.27 - lift * 0.02];
-  const hand: V3 = [side * (0.12 + lift * 0.055), 0.04 + lift * 0.165, 0.315 - lift * 0.01];
-  return (
-    <group>
-      <Limb a={[side * 0.145, 0.15, 0.0]} b={elbow} r={0.043} color={SHIRT} rough={0.85} />
-      <Limb a={elbow} b={wrist} r={0.037} color={SHIRT} rough={0.85} />
-      <Ball p={wrist} r={0.039} color={SHIRT_DARK} rough={0.85} />
-      <Ball p={hand} r={[0.03, 0.025, 0.038]} color={SKIN} />
-      <Ball p={[hand[0] - side * 0.025, hand[1] + 0.008, hand[2] - 0.004]} r={[0.012, 0.011, 0.018]} color={SKIN} />
-    </group>
-  );
-};
-
-const Head = ({face, amp, open}: {face: Face; amp: number; open: number}) => (
-  <group>
-    <BlobMesh p={[0, 0, 0]} blob={HEAD} color={SKIN} rough={0.6} coat={0.12} />
-    <mesh geometry={capGeometry(BEARD)} castShadow>
-      <Skin color={shade(HAIR, 0.85)} rough={0.85} />
-    </mesh>
-    <mesh geometry={capGeometry(HAIR_CAP)} castShadow>
-      <Skin color={HAIR} rough={0.7} />
-    </mesh>
-    {LOCKS.map(([x, y, z, rx, ry, rz, lean]) => (
-      <Ball key={`${x}/${z}`} p={[x, y, z]} r={[rx, ry, rz]} rot={[0.25, 0, lean]} color={HAIR} rough={0.7} />
-    ))}
-    {[-1, 1].map((side) => (
-      <Ball key={side} p={[side * 0.117, 0.0, 0.0]} r={[0.018, 0.029, 0.022]} color={shade(SKIN, 0.95)} />
-    ))}
-    <Eyes blob={HEAD} y={0.012} dx={0.043} r={0.0175} tall={1.35} open={open} face={face} />
-    <Brows blob={HEAD} face={face} y={0.053} dx={0.044} w={0.042} color={shade(HAIR, 0.75)} />
-    <Ball p={[0, -0.02, frontZ(HEAD, 0, -0.02) + 0.004]} r={[0.0135, 0.012, 0.0135]} color={shade(SKIN, 0.95)} />
-    <Blush blob={HEAD} y={-0.026} dx={0.066} r={0.024} face={face} color="#ff7d6b" />
-    <Mouth blob={HEAD} y={-0.054} w={0.052} lift={0.0045} face={face} amp={amp} color="#5a1f1f" />
-  </group>
-);
-
-const Human = ({c, pose, frame, seed}: BodyProps) => {
-  const open = blink(frame, seed) * pose.face.eyeOpen;
-  const headYaw = Math.max(-0.5, Math.min(0.5, pose.yaw - c.baseYaw));
-  const breathe = 1 + (pose.stretch - 1) * 0.5;
-  return (
-    <group>
-      <SeatedLegs />
-      <group scale={[1, breathe, 1]}>
-        <mesh geometry={spun('torso', TORSO)} scale={[1, 1, 0.78]} castShadow receiveShadow>
-          <Skin color={SHIRT} rough={0.85} />
-        </mesh>
-        {/* капюшон складкой вокруг шеи и шнурки */}
-        <mesh position={[0, 0.222, -0.012]} rotation={[Math.PI / 2 - 0.22, 0, 0]} scale={[1.1, 1, 1]} castShadow>
-          <torusGeometry args={[0.07, 0.029, 24, 48]} />
-          <Skin color={SHIRT_DARK} rough={0.85} />
-        </mesh>
-        {[-0.026, 0.026].map((x) => (
-          <Limb key={x} a={[x, 0.17, 0.114]} b={[x * 1.1, 0.085, 0.129]} r={0.005} color="#e8e6df" />
-        ))}
-        <Arm side={1} lift={pose.gesture} />
-        <Arm side={-1} lift={pose.gesture * 0.3} />
-        <Cyl p={[0, 0.275, 0]} r={0.044} r2={0.05} h={0.1} color={shade(SKIN, 0.9)} />
-      </group>
-      <group position={[0, 0.42 + pose.y * 0.25, 0]} rotation={[pose.pitch, headYaw, pose.roll]} scale={squashScale(1 + (pose.stretch - 1) * 0.35)}>
-        <Head face={pose.face} amp={pose.amp} open={open} />
-      </group>
-    </group>
-  );
-};
-
-const BODIES = {cube: Cube, robot: Robot, human: Human};
+const BODIES = {cube: Cube, robot: Robot, human: Hero};
 
 // Мягкая тень под маскотом: сажает его на стол
 const ContactShadow = ({lift}: {lift: number}) => {
@@ -303,6 +187,7 @@ const ContactShadow = ({lift}: {lift: number}) => {
 };
 
 export const Characters = ({placed, beats, frame}: {placed: Placed[]; beats: Beat[]; frame: number}) => (
+  <OutlineContext.Provider value>
   <group>
     {placed.map((c, i) => {
       const seed = i * 17 + 3;
@@ -314,10 +199,11 @@ export const Characters = ({placed, beats, frame}: {placed: Placed[]; beats: Bea
         <group key={c.id} position={[c.pos[0], c.pos[1], c.pos[2]]}>
           {!isHuman && <ContactShadow lift={pose.y} />}
           <group position={[0, isHuman ? 0 : pose.y, 0]} rotation={[0, isHuman ? c.baseYaw : pose.yaw, isHuman ? 0 : pose.roll]}>
-            <Body c={c} pose={pose} frame={frame} seed={seed} />
+            <Body c={c} pose={pose} frame={frame} seed={seed} beats={beats} />
           </group>
         </group>
       );
     })}
   </group>
+  </OutlineContext.Provider>
 );

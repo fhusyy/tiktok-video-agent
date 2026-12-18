@@ -19,6 +19,7 @@ SILENT_BEAT_MIN = 0.6     # минимальная длина немого би�
 MAX_SHOT = 3.4            # дольше этого план режется на два: так склейки идут каждые 2-3 с
 HOOK_SECONDS = 1.8
 STICKER_STAGGER = 4       # кадров между наклейками (как в рендере)
+CUBE_ORANGE = "#e8793f"   # кубик-маскот узнаётся по цвету: всегда классический оранжевый
 
 
 def _phrases(line: str, words: list[tts.Word], start: float) -> list[tuple[float, float, str]]:
@@ -36,11 +37,14 @@ def _phrases(line: str, words: list[tts.Word], start: float) -> list[tuple[float
     return out
 
 
+TARGETED = ("closeup", "medium", "insert")
+
+
 def _shots(beats: list[dict], plan_beats: list[SkitBeat], characters: list[str]) -> list[dict]:
     shots: list[dict] = []
     last_speakers: list[str] = []
     for b, pb in zip(beats, plan_beats):
-        target = pb.shot_target if pb.shot == "closeup" else ""
+        target = pb.shot_target if pb.shot in TARGETED else ""
         dur = (b["end"] - b["start"]) / FPS
         if pb.speaker:
             last_speakers = [s for s in last_speakers if s != pb.speaker] + [pb.speaker]
@@ -60,7 +64,21 @@ def _shots(beats: list[dict], plan_beats: list[SkitBeat], characters: list[str])
             if (alt["name"], alt["target"]) == (pb.shot, target):
                 alt = {"name": "desk" if pb.shot == "wide" else "wide", "target": ""}
             shots.append({"start": b["start"] + _frames(dur * 0.55), **alt})
-    return shots
+    return _vary(shots)
+
+
+def _vary(shots: list[dict]) -> list[dict]:
+    """Каждый второй крупный план одного и того же персонажа становится средним: подряд одни головы утомляют."""
+    seen: dict[str, int] = {}
+    out = []
+    for s in shots:
+        if s["name"] == "closeup":
+            seen[s["target"]] = seen.get(s["target"], 0) + 1
+            if seen[s["target"]] % 2 == 0:
+                s = {**s, "name": "medium"}
+        if not out or (out[-1]["name"], out[-1]["target"]) != (s["name"], s["target"]):
+            out.append(s)
+    return out
 
 
 def create(prompt: str, duration: int = 40, language: str = "ru", plan_file: Path | None = None,
@@ -139,7 +157,8 @@ def build_props(job: Job, plan: SkitPlan, words_per_beat: list[list[tts.Word]]) 
         "location": plan.location,
         "light": plan.light,
         "hook": {"text": plan.hook, "end": _frames(HOOK_SECONDS)},
-        "characters": [{"id": c.id, "kind": c.kind, "name": c.name, "color": c.color} for c in plan.characters],
+        "characters": [{"id": c.id, "kind": c.kind, "name": c.name, "color": CUBE_ORANGE if c.kind == "cube" else c.color}
+                       for c in plan.characters],
         "beats": beats, "shots": shots, "screens": screens, "subtitles": subs, "overlays": overlays,
     }
     job.state["events"] = events

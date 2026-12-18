@@ -13,3 +13,4 @@ voices.json
 # чужие файлы, к проекту не относятся
 qwen4-api-guide.md
 app-window.slint
+review_shots/

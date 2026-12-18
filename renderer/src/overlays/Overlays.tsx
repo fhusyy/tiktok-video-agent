@@ -5,32 +5,45 @@ import {hash} from '../layout';
 import {SCENE_FPS, useSceneFrame} from '../time';
 import type {Overlay, SubtitleChunk} from '../types';
 
-// Тонкая тёмная обводка + мягкая тень: белый текст читается и на ночном городе, и на светлом столе
-const SHADOW = '0 3px 14px rgba(0,0,0,0.75), 0 0 34px rgba(0,0,0,0.55)';
-const OUTLINE = {WebkitTextStroke: '9px rgba(18,20,28,0.82)', paintOrder: 'stroke fill'} as const;
+
+// Подписи как в мультиках: крупно, по 1-3 слова, белые с толстой чёрной обводкой — читаются и на белом роботе
+const HEAVY = {WebkitTextStroke: '16px #120d12', paintOrder: 'stroke fill'} as const;
+const CAPTION_WORDS = 3;
 
 export const Subtitles = ({chunks}: {chunks: SubtitleChunk[]}) => {
   const frame = useSceneFrame();
-  const chunk = chunks.find((c) => frame >= c.start && frame < c.end);
-  if (!chunk) return null;
+  const phrase = chunks.find((c) => frame >= c.start && frame < c.end);
+  if (!phrase) return null;
+  // Фраза делится на куски по 1-3 слова, каждый держится свою долю времени фразы
+  const words = phrase.text.split(' ');
+  const parts = Math.ceil(words.length / CAPTION_WORDS);
+  const per = (phrase.end - phrase.start) / parts;
+  const k = Math.min(parts - 1, Math.floor((frame - phrase.start) / per));
+  const chunk = {
+    ...phrase,
+    start: phrase.start + k * per,
+    end: phrase.start + (k + 1) * per,
+    text: words.slice(k * CAPTION_WORDS, (k + 1) * CAPTION_WORDS).join(' '),
+    prefix: k === 0 ? phrase.prefix : '',
+  };
   const local = frame - chunk.start;
   const ease = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)} as const;
   const appear = interpolate(local, [0, 6], [0, 1], ease) * interpolate(chunk.end - frame, [0, 3], [0, 1], ease);
   return (
-    <AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center', top: '66%'}}>
+    <AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center', top: '62%'}}>
       <div
         style={{
           fontFamily: FONT,
-          ...OUTLINE,
-          fontWeight: 700,
-          fontSize: 58,
-          lineHeight: 1.18,
+          ...HEAVY,
+          fontWeight: 900,
+          fontSize: 92,
+          lineHeight: 1.08,
           color: 'white',
           textAlign: 'center',
-          maxWidth: 860,
-          textShadow: SHADOW,
+          maxWidth: 900,
+          textShadow: '0 6px 0 #120d12, 0 10px 30px rgba(0,0,0,0.5)',
           opacity: appear,
-          transform: `translateY(${(1 - appear) * 14}px)`,
+          transform: `scale(${0.82 + appear * 0.18})`,
         }}
       >
         {chunk.prefix && <span style={{fontStyle: 'italic', fontWeight: 600, opacity: 0.85}}>({chunk.prefix}) </span>}
@@ -46,19 +59,19 @@ export const Hook = ({text, end}: {text: string; end: number}) => {
   const s = spring({frame, fps: SCENE_FPS, config: {damping: 12, stiffness: 140}});
   const out = interpolate(frame, [end - 8, end], [1, 0], {extrapolateLeft: 'clamp'});
   return (
-    <AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center', top: '13%'}}>
+    <AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center', top: '11%'}}>
       <div
         style={{
           fontFamily: FONT,
-          ...OUTLINE,
-          fontWeight: 800,
-          fontSize: 118,
+          ...HEAVY,
+          fontWeight: 900,
+          fontSize: 124,
           letterSpacing: -2,
-          color: 'white',
+          color: '#ffd23f',
           textAlign: 'center',
           maxWidth: 940,
           lineHeight: 1.05,
-          textShadow: SHADOW,
+          textShadow: '0 8px 0 #120d12, 0 12px 40px rgba(0,0,0,0.6)',
           opacity: out,
           transform: `scale(${0.6 + s * 0.4})`,
         }}
@@ -84,7 +97,7 @@ const Stickers = ({o}: {o: Extract<Overlay, {type: 'stickers'}>}) => {
         const inset = 60 + hash(i + 1) * 70;
         const side = col ? {right: inset} : {left: inset};
         // Полоса между лицом (выше) и субтитрами (ниже): наклейки не закрывают ни то, ни другое
-        const y = 1045 + row * 98 + hash(i + 7) * 12;
+        const y = 330 + row * 130 + hash(i + 7) * 16;
         const rot = (hash(i + 3) - 0.5) * 14;
         const float = Math.sin((frame + i * 9) * 0.08) * 6;
         return (
@@ -102,10 +115,11 @@ const Stickers = ({o}: {o: Extract<Overlay, {type: 'stickers'}>}) => {
               color: 'white',
               fontFamily: FONT,
               fontWeight: 800,
-              fontSize: 48,
-              padding: '14px 30px',
+              fontSize: 64,
+              padding: '16px 38px',
               borderRadius: 60,
-              boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
+              border: '6px solid #120d12',
+              boxShadow: '0 8px 0 #120d12',
             }}
           >
             {word}
@@ -126,12 +140,14 @@ const EmojiBurst = ({o}: {o: Extract<Overlay, {type: 'emoji'}>}) => {
   return (
     <AbsoluteFill>
       {particles.map(({e, n}) => {
-        const angle = -Math.PI / 2 + (hash(n) - 0.5) * 2.4;
-        const speed = 26 + hash(n + 11) * 22;
+        // Всплеск летит из нижних углов вверх по краям кадра: лицо в центре остаётся открытым
+        const fromLeft = n % 2 === 0;
+        const angle = -Math.PI / 2 + (fromLeft ? -1 : 1) * (0.15 + hash(n) * 0.35);
+        const speed = 30 + hash(n + 11) * 20;
         const delay = Math.floor(hash(n + 5) * 6);
         const tt = Math.max(0, t - delay);
-        const x = 540 + Math.cos(angle) * speed * tt;
-        const y = 900 + Math.sin(angle) * speed * tt + 0.5 * GRAVITY * tt * tt;
+        const x = (fromLeft ? 150 : 930) + Math.cos(angle) * speed * tt;
+        const y = 1250 + Math.sin(angle) * speed * tt + 0.5 * GRAVITY * tt * tt;
         const size = 70 + hash(n + 2) * 60;
         const life = interpolate(t, [o.end - o.start - 10, o.end - o.start], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
         const pop = interpolate(tt, [0, 5], [0.2, 1], {extrapolateRight: 'clamp'});
