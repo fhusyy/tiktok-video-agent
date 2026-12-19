@@ -26,6 +26,7 @@ PAGE = Path(__file__).with_name("index.html")
 EXAMPLES = ROOT / "examples"
 SAMPLES = settings.jobs_dir / ".samples"
 SAMPLE_TEXT = {
+    "boy": "Девять?! У меня бюджет ноль!",
     "male": "Я только на минутку открыл ноутбук. Честно!", "deep": "Не открывай. Он увидит, что ты прочитал.",
     "female": "Подожди. Ты правда это отправил?", "cute": "Ура! Я уже всё нажал за тебя!",
     "robot": "Спокойно. Я ответил вежливо и уверенно.", "woman": "Помой посуду, в конце концов!",
@@ -147,7 +148,8 @@ def _state() -> dict:
         "places": PLACES,
         "examples": [{"file": f.name, "title": _read_json(f).get("title", f.stem), "kind": name}
                      for kind, name in KINDS.items() for f in sorted(EXAMPLES.glob(f"*.{kind}.json"))],
-        "roles": [{"id": i, "title": r.title, "voice": chosen.get(i, r.voice)} for i, r in voices.ROLES.items()],
+        # страница сейчас про русские ролики: показываем того диктора, который реально прозвучит по-русски
+        "roles": [{"id": i, "title": r.title, "voice": chosen.get(i) or voices.voice_for(i, "ru")} for i, r in voices.ROLES.items()],
         "catalog": voices.CATALOG,
     }
 
@@ -234,7 +236,7 @@ ACTIONS = {"/api/make": _make, "/api/ideas": _ideas, "/api/resume": _resume, "/a
 
 def _sample(role: str, voice: str) -> Path:
     """Проба голоса: ровно так, как роль прозвучит в ролике, вместе с обработкой."""
-    from .. import editor
+    from .. import editor, pronounce
     from ..providers import tts
 
     if role not in voices.ROLES or voice not in voices.CATALOG:
@@ -246,7 +248,7 @@ def _sample(role: str, voice: str) -> Path:
     if not out.exists():
         SAMPLES.mkdir(parents=True, exist_ok=True)
         raw, ready = SAMPLES / f"{key}.{threading.get_ident()}.raw.mp3", SAMPLES / f"{key}.{threading.get_ident()}.mp3"
-        tts.speak_lines([tts.Line(SAMPLE_TEXT[role], raw, voice, rate, pitch)])
+        tts.speak_lines([tts.Line(pronounce.say(SAMPLE_TEXT[role]), raw, voice, rate, pitch)])
         editor.ffmpeg(["-i", str(raw), "-af", f"{fx},loudnorm=I=-16:TP=-1.5", "-ar", "48000", "-b:a", "128k",
                        str(ready)], timeout=60)
         raw.unlink()

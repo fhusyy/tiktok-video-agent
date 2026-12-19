@@ -34,7 +34,9 @@ class Role:
 
 
 ROLES = {
-    "male": Role("Парень", "en-US-BrianMultilingualNeural", rate=6),
+    # Герой говорит спокойно и чуть ниже: невозмутимая подача, как у рассказчиков анимационных историй
+    "male": Role("Парень", "en-US-BrianMultilingualNeural", rate=2, pitch=-3),
+    "boy": Role("Мальчик", "en-US-EmmaMultilingualNeural", rate=4, pitch=18),
     "deep": Role("Низкий голос", "en-AU-WilliamMultilingualNeural", rate=2, pitch=-4),
     "female": Role("Девушка", "en-US-EmmaMultilingualNeural", rate=6),
     "cute": Role("Маскот", "en-US-AvaMultilingualNeural", rate=6, pitch=26),
@@ -46,11 +48,16 @@ ROLES = {
 # Дмитрий и Светлана знают только русский: для английского ролика роль берёт другого диктора
 NOT_RUSSIAN = {"woman": "en-US-EmmaMultilingualNeural", "narrator": "en-US-AndrewMultilingualNeural"}
 
-# Интонация по эмоции: прибавка к скорости (%), к высоте (Гц), к громкости (дБ)
+# Интонация по эмоции: прибавка к скорости (%), к высоте (Гц), к громкости (дБ).
+# Разница заметная: злость быстрее и громче, грусть медленнее и ниже, удивление выше
 MOODS = {
-    "neutral": (0, 0, 0.0), "happy": (4, 8, 0.5), "angry": (7, -3, 2.0), "sad": (-10, -7, -1.0),
-    "surprised": (6, 14, 1.0), "suspicious": (-7, -4, -0.5), "whisper": (-8, 0, -4.0),
+    "neutral": (0, 0, 0.0), "happy": (8, 14, 1.0), "angry": (12, -4, 2.5), "sad": (-14, -10, -1.5),
+    "surprised": (10, 22, 1.5), "suspicious": (-10, -6, -0.5), "whisper": (-10, 0, -4.0),
 }
+
+# В русском ролике роли людей читают родные русские дикторы: у многоязычных бывает лёгкий акцент.
+# Маскоты остаются многоязычными: им лёгкая «нездешность» только к лицу
+RU_NATIVE = {"male": "ru-RU-DmitryNeural", "female": "ru-RU-SvetlanaNeural"}
 
 # Чистка под телефонный динамик: гул вниз, «бубнёж» тише, разборчивость выше, громкость ровнее, чуть-чуть комнаты
 STUDIO_FX = ("highpass=f=85,equalizer=f=260:t=q:w=1:g=-2.5,equalizer=f=3400:t=q:w=1.1:g=3,"
@@ -75,8 +82,22 @@ def choose(role: str, voice: str) -> None:
 
 
 def voice_for(role: str, language: str) -> str:
-    voice = overrides().get(role, ROLES[role].voice)
+    chosen = overrides().get(role)
+    voice = chosen or (RU_NATIVE.get(role) if language == "ru" else None) or ROLES[role].voice
     return NOT_RUSSIAN.get(role, ROLES[role].voice) if language != "ru" and voice.startswith("ru-") else voice
+
+
+def cast(roles: set[str], language: str) -> dict[str, str]:
+    """Дикторы для всех ролей ролика. Если родной диктор уже занят (рассказчик тоже Дмитрий),
+    роль получает своего штатного диктора: два персонажа одним голосом путают зрителя."""
+    out: dict[str, str] = {}
+    # сначала роли, выбранные вручную, и рассказчик: их голос не меняется
+    for role in sorted(roles, key=lambda r: (r not in overrides() and r != "narrator", r)):
+        voice = voice_for(role, language)
+        if voice in out.values() and role not in overrides():
+            voice = ROLES[role].voice
+        out[role] = voice
+    return out
 
 
 def prosody(role: str, emotion: str) -> tuple[str, str]:

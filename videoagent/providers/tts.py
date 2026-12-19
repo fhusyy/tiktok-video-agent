@@ -109,5 +109,13 @@ def speak_lines(lines: list[Line], done=None) -> list[list[Word]]:
 
 def speak_many(items: list[tuple[str, Path]], language: str) -> list[list[Word]]:
     """Закадровый голос документалки: один диктор на все реплики."""
+    from . import eleven  # здесь, а не сверху: eleven сам берёт из этого модуля Word
+
+    if eleven.available():
+        try:
+            voice = eleven.cast({"narrator"})["narrator"]
+            return eleven.speak_lines([eleven.Line(text, out, voice) for text, out in items])
+        except eleven.Unavailable as e:
+            eleven.give_up(e)
     voice = settings.default_voice_ru if language == "ru" else settings.default_voice_en
     return speak_lines([Line(text, out, voice, settings.voice_rate) for text, out in items])

@@ -41,7 +41,7 @@ class VideoPlan(BaseModel):
 # ---------- 3D-скетч ----------
 
 CharacterKind = Literal["cube", "robot", "human"]
-VoicePreset = Literal["male", "deep", "female", "cute", "robot"]
+VoicePreset = Literal["boy", "male", "deep", "female", "cute", "robot"]
 Emotion = Literal["neutral", "happy", "angry", "sad", "surprised", "suspicious", "whisper"]
 Action = Literal["none", "jump", "shake", "nod", "bounce"]
 ShotName = Literal["wide", "desk", "closeup", "medium", "screen", "insert"]
@@ -56,7 +56,8 @@ class SkitCharacter(BaseModel):
     )
     name: str = Field(description="Имя для подписи (у робота пишется на груди, до 6 букв).")
     color: str = Field(description="Основной цвет в HEX, например #d97757. Кубик всегда оранжевый, цвет задаётся для робота.")
-    voice: VoicePreset = Field(description="Голос; у разных персонажей должны быть разные голоса.")
+    voice: VoicePreset = Field(description="Голос; у разных персонажей должны быть разные голоса. "
+                               "boy — мальчишеский, обычный выбор для human; male — взрослый парень.")
 
 
 class ScreenMessage(BaseModel):
@@ -144,8 +145,8 @@ class StoryPart(BaseModel):
 class StoryCharacter(StoryPart):
     id: str = Field(description="Короткий латинский идентификатор: friend, you, mom…")
     name: str = Field(description="Кто это, одним-двумя словами.")
-    voice: Literal["male", "deep", "female", "woman", "cute", "robot"] = Field(
-        description="male — парень, deep — низкий мужской, female — девушка, woman — взрослая женщина, cute — ребёнок "
+    voice: Literal["boy", "male", "deep", "female", "woman", "cute", "robot"] = Field(
+        description="boy — мальчик, male — парень, deep — низкий мужской, female — девушка, woman — взрослая женщина, cute — ребёнок "
         "или зверёк, robot — механический. У тех, кто говорит в одной сцене, голоса разные.")
     skin: str = Field(default="#f2c19b", description="Цвет кожи в HEX, естественный.")
     hair: Literal["messy", "short", "quiff", "curly", "long", "bob", "bun", "bald"] = "messy"

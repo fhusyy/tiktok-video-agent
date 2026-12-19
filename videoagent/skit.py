@@ -6,7 +6,7 @@ import re
 import time
 from pathlib import Path
 
-from . import review, soundtrack
+from . import pronounce, review, soundtrack
 from .config import settings
 from .log import log, progress
 from .models import SkitBeat, SkitPlan
@@ -22,9 +22,11 @@ STICKER_STAGGER = 4       # кадров между наклейками (как
 CUBE_ORANGE = "#e8793f"   # кубик-маскот узнаётся по цвету: всегда классический оранжевый
 
 
-def _phrases(line: str, words: list[tts.Word], start: float) -> list[tuple[float, float, str]]:
+def _phrases(line: str, words: list[tts.Word], start: float, language: str = "ru") -> list[tuple[float, float, str]]:
     """Субтитры фразами по 3-6 слов. Тайминг — от TTS, текст — из оригинальной реплики (с пунктуацией)."""
     tokens = line.split()
+    # диктор мог сказать больше слов, чем написано («03:12» → «три двенадцать»): сопоставляем по словарю произношения
+    words = pronounce.align(line, words, language) or words
     use_original = len(tokens) == len(words)
     out, cur = [], []
     for i, w in enumerate(words):
@@ -127,7 +129,7 @@ def build_props(job: Job, plan: SkitPlan, words_per_beat: list[list[tts.Word]]) 
             prefix = "шёпотом" if b.emotion == "whisper" and plan.language == "ru" else ""
             prefix = prefix or ("whispering" if b.emotion == "whisper" else "")
             subs += [{"start": _frames(a), "end": _frames(z), "text": txt, "prefix": prefix}
-                     for a, z, txt in _phrases(b.line, words, t)]
+                     for a, z, txt in _phrases(b.line, words, t, plan.language)]
         if b.screen:
             s = b.screen
             screens.append({"start": start, "app": s.app, "accent": s.accent,

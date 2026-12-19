@@ -12,11 +12,11 @@ from pathlib import Path
 
 import numpy as np
 
-from . import editor, stage, voices
+from . import editor, pronounce, stage, voices
 from .config import settings
 from .log import log, progress
 from .pipeline import Job
-from .providers import music, sfx, tts
+from .providers import eleven, music, sfx, tts
 
 FPS = 30                  # часы сцены: в этих кадрах считаются все тайминги (частота видео — settings.skit_fps)
 SR = 48000
@@ -51,20 +51,58 @@ def envelope(mp3: Path, seconds: float) -> list[float]:
     return [round(float(v), 2) for v in env]
 
 
+def _speak_eleven(job: Job, lines: dict[int, Line], language: str) -> dict[int, list[tts.Word]]:
+    cast = eleven.cast({line.role for line in lines.values()})
+    result: dict[int, list[tts.Word]] = {}
+    todo: list[tuple[int, eleven.Line]] = []
+    for i, line in lines.items():
+        mp3, meta = job.p(f"line_{i:02d}.mp3"), job.p(f"line_{i:02d}.json")
+        new = eleven.Line(pronounce.say(line.text, language), mp3, cast[line.role], line.role, line.emotion)
+        saved = json.loads(meta.read_text("utf-8")) if meta.exists() and mp3.exists() else None
+        if isinstance(saved, dict) and saved["key"] == new.key:
+            result[i] = [tts.Word(**w) for w in saved["words"]]
+        else:
+            todo.append((i, new))
+    if todo:
+        log(f"Озвучиваю реплики через ElevenLabs: {len(todo)}, символов: {sum(len(x.text) for _, x in todo)}")
+        progress(stage="voice")
+
+        def save(n: int, words: list[tts.Word]) -> None:
+            i, line = todo[n]
+            meta = {"key": line.key, "words": [w.__dict__ for w in words]}
+            job.p(f"line_{i:02d}.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
+            result[i] = words
+
+        eleven.speak_lines([line for _, line in todo], save)
+    return result
+
+
 def speak(job: Job, lines: dict[int, Line], language: str) -> dict[int, list[tts.Word]]:
+    """ElevenLabs, если есть ключ; при отказе весь ролик целиком читает Edge TTS, чтобы голоса не менялись посередине."""
+    if eleven.available() and lines:
+        try:
+            return _speak_eleven(job, lines, language)
+        except eleven.Unavailable as e:
+            eleven.give_up(e)
+    return _speak_edge(job, lines, language)
+
+
+def _speak_edge(job: Job, lines: dict[int, Line], language: str) -> dict[int, list[tts.Word]]:
     """Озвучивает новые и изменённые реплики: рядом с каждым mp3 лежит отпечаток текста и голоса."""
     result: dict[int, list[tts.Word]] = {}
     todo: list[tuple[int, str, tts.Line]] = []
+    cast = voices.cast({line.role for line in lines.values()}, language)
     for i, line in lines.items():
-        voice = voices.voice_for(line.role, language)
+        voice = cast[line.role]
         rate, pitch = voices.prosody(line.role, line.emotion)
-        key = "|".join((line.text, voice, rate, pitch))
+        spoken = pronounce.say(line.text, language)
+        key = "|".join((spoken, voice, rate, pitch))
         mp3, meta = job.p(f"line_{i:02d}.mp3"), job.p(f"line_{i:02d}.json")
         saved = json.loads(meta.read_text("utf-8")) if meta.exists() and mp3.exists() else None
         if isinstance(saved, dict) and saved["key"] in (key, *([f"{key}|запасной"] if voice in tts.DOWN else [])):
             result[i] = [tts.Word(**w) for w in saved["words"]]
         else:
-            todo.append((i, key, tts.Line(line.text, mp3, voice, rate, pitch)))
+            todo.append((i, key, tts.Line(spoken, mp3, voice, rate, pitch)))
     if todo:
         log(f"Озвучиваю реплики: {len(todo)}")
         progress(stage="voice")

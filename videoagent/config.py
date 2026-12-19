@@ -57,6 +57,8 @@ class Settings:
     skit_fps: int = field(default_factory=lambda: int(_env("SKIT_FPS", "60")))
 
     # Звук
+    eleven_api_key: str = field(default_factory=lambda: _env("ELEVENLABS_API_KEY"))
+    eleven_model: str = field(default_factory=lambda: _env("ELEVENLABS_MODEL", "eleven_multilingual_v2"))
     default_voice_ru: str = field(default_factory=lambda: _env("VOICE_RU", "ru-RU-DmitryNeural"))
     default_voice_en: str = field(default_factory=lambda: _env("VOICE_EN", "en-US-AndrewMultilingualNeural"))
     voice_rate: str = field(default_factory=lambda: _env("VOICE_RATE", "+15%"))

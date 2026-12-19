@@ -9,7 +9,7 @@ import re
 import time
 from pathlib import Path
 
-from . import review, soundtrack
+from . import pronounce, review, soundtrack
 from .config import settings
 from .log import log, progress
 from .models import StoryBeat, StoryPlan, StoryReview, StoryScene
@@ -133,6 +133,8 @@ def _effects_time(b: StoryBeat, words: list[tts.Word], t: float, dur: float) -> 
 def _captions(b: StoryBeat, words: list[tts.Word], start: float, until: float) -> list[dict]:
     """Текст на экране кусками по 2-4 слова; каждое слово знает, когда его произносят."""
     tokens = b.line.split()
+    language = "ru" if re.search(r"[а-яё]", b.line, re.I) else "en"
+    words = pronounce.align(b.line, words, language) or words
     if len(tokens) != len(words):  # TTS посчитал слова иначе (числа, дефисы): раскладываем текст по времени речи
         span = words[-1].end - words[0].start
         total = sum(len(t) for t in tokens)

@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from videoagent import claude_cli, review, soundtrack, story, subtitles
 from videoagent.models import SkitPlan, StoryActing, StoryPlan, VideoPlan
 from videoagent.pipeline import Job
-from videoagent.providers import tts
+from videoagent.providers import eleven, tts
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
@@ -187,6 +187,84 @@ class Voices(unittest.TestCase):
         tts.DOWN.add("ru-RU-DmitryNeural")
         line = tts.Line("Привет", Path("x.mp3"), "ru-RU-DmitryNeural")
         self.assertNotIn("ru-RU-DmitryNeural", [t.voice for t, _ in tts._tries(line)])
+
+
+class ElevenLabs(unittest.TestCase):
+    CATALOG = [{"id": f"id{n}", "name": n, "gender": g} for n, g in
+               [("Brian - Deep", "male"), ("Eric", "male"), ("George", "male"), ("Ivan", "male"),
+                ("Jessica", "female"), ("Sarah", "female"), ("Lily", "female"),
+                ("River", "neutral")]]
+
+    def setUp(self):
+        for p in (mock.patch.object(eleven, "_down", False), mock.patch.object(eleven, "_catalog", lambda: self.CATALOG),
+                  mock.patch.object(eleven.settings, "eleven_api_key", "test")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_letters_become_words_like_edge(self):
+        text = "Мой эй-ай, 15%!"
+        times = [i / 10 for i in range(len(text))]
+        words = eleven.words_of({"characters": list(text), "character_start_times_seconds": times,
+                                 "character_end_times_seconds": [t + 0.1 for t in times]})
+        self.assertEqual([w.text for w in words], ["Мой", "эй-ай", "15"])
+        self.assertAlmostEqual(words[1].start, 0.4)
+
+    def test_roles_get_different_voices_and_keep_them(self):
+        full = eleven.cast(set(eleven.ROLES))
+        self.assertEqual(len(set(full.values())), len(eleven.ROLES))
+        self.assertEqual(eleven.cast({"robot"})["robot"], full["robot"])
+
+    def test_failure_in_the_middle_revoices_everything_with_edge(self):
+        def edge(lines, save):
+            for n, line in enumerate(lines):
+                line.out.write_bytes(b"edge")
+                save(n, [tts.Word(0, 1, "Да")], line.voice)
+
+        def broken(line):
+            if line.text == "Нет":
+                raise eleven.Unavailable("лимит")
+            line.out.write_bytes(b"eleven")
+            return [tts.Word(0, 1, "Да")]
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(eleven, "_speak", broken), \
+                mock.patch.object(tts, "speak_lines", edge):
+            job = SimpleNamespace(p=lambda name: Path(d) / name)
+            lines = {0: soundtrack.Line("Да", "male", "neutral"), 1: soundtrack.Line("Нет", "cute", "happy")}
+            self.assertEqual(set(soundtrack.speak(job, lines, "ru")), {0, 1})
+            self.assertEqual([job.p(f"line_0{i}.mp3").read_bytes() for i in (0, 1)], [b"edge", b"edge"])
+            self.assertFalse(eleven.available())
+
+
+class Pronounce(unittest.TestCase):
+    def test_time_brands_and_dash_are_rewritten_for_the_speaker(self):
+        from videoagent import pronounce
+
+        said = pronounce.say("В 03:12 открыл TikTok — и всё!!!")
+        self.assertEqual(said, "В три двенадцать открыл тикток, и всё!")
+        self.assertEqual(pronounce.say("Сдать к 09:00."), "Сдать к девять ноль-ноль.")
+        self.assertEqual(pronounce.say("Open TikTok", "en"), "Open TikTok")
+        self.assertEqual(pronounce.say("AI-агент на C++!"), "эй-ай-агент на си-плюс-плюс!")
+        self.assertEqual(pronounce.say("Кто-то пришёл"), "Кто-то пришёл")
+
+    def test_screen_words_get_the_time_of_what_was_said(self):
+        from videoagent import pronounce
+
+        spoken = ["В", "три", "двенадцать", "открыл", "тикток"]
+        words = [tts.Word(i * 0.5, i * 0.5 + 0.4, w) for i, w in enumerate(spoken)]
+        aligned = pronounce.align("В 03:12 открыл TikTok", words)
+        self.assertEqual([w.text for w in aligned], ["В", "03:12", "открыл", "TikTok"])
+        self.assertEqual((aligned[1].start, aligned[1].end), (0.5, 1.4))
+        self.assertIsNone(pronounce.align("В 03:12 открыл TikTok", words[:3]))
+
+    def test_two_roles_never_share_a_voice(self):
+        from videoagent import voices
+
+        with mock.patch.object(voices, "overrides", return_value={}):
+            cast = voices.cast({"narrator", "male", "cute"}, "ru")
+            self.assertEqual(cast["narrator"], "ru-RU-DmitryNeural")
+            self.assertEqual(len(set(cast.values())), 3)
+            self.assertEqual(voices.cast({"male"}, "ru")["male"], "ru-RU-DmitryNeural")
+            self.assertTrue(voices.cast({"male"}, "en")["male"].startswith("en-"))
 
 
 class Video(unittest.TestCase):
